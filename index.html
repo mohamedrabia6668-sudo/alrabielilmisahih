@@ -556,6 +556,7 @@
 <button class="drawer-nav-btn" onclick="openTab('tab-convert', this)"><i class="fas fa-right-left"></i> تحويل إحداثيات</button>
 <button class="drawer-nav-btn" onclick="openTab('tab-traverse', this)"><i class="fas fa-draw-polygon"></i> تصحيح الترافرس</button>
 <button class="drawer-nav-btn" onclick="openTab('tab-files', this)"><i class="fas fa-file-export"></i> تحويل صيغ الملفات</button>
+<button class="drawer-nav-btn" onclick="openTab('tab-units', this)"><i class="fas fa-ruler"></i> تحويل المقاييس</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-notebook', this)"><i class="fas fa-edit"></i> ملاحظات</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-formulas', this)"><i class="fas fa-book-open"></i> القوانين</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-ai', this)"><i class="fas fa-microchip"></i> المساعد الذكي</button>
@@ -622,6 +623,11 @@
 <i class="fas fa-file-export"></i>
 <h3>تحويل صيغ الملفات</h3>
 <span>Excel و CSV و TXT</span>
+</div>
+<div class="quick-card" onclick="openTabFromCard('tab-units')">
+<i class="fas fa-ruler"></i>
+<h3>تحويل المقاييس</h3>
+<span>متر وقدم وبوصة وميل</span>
 </div>
 <div class="quick-card" onclick="openTabFromCard('tab-notebook')">
                             <i class="fas fa-edit"></i>
@@ -1214,6 +1220,50 @@ function fcConvert() {
     a.download = fcName + '.' + ext;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+</script>
+</div>
+
+<div id="tab-units" class="section">
+<div class="card">
+<h2><i class="fas fa-ruler"></i> تحويل المقاييس</h2>
+<div class="form-grid">
+<div class="form-group full-width"><label>القيمة:</label><input type="number" id="uc_val" step="any" inputmode="decimal" oninput="ucCalc()"></div>
+<div class="form-group"><label>من:</label><select id="uc_from" onchange="ucCalc()"></select></div>
+<div class="form-group"><label>إلى:</label><select id="uc_to" onchange="ucCalc()"></select></div>
+</div>
+<button class="btn-calc btn-ghost" onclick="ucSwap()"><i class="fas fa-right-left"></i> تبديل الوحدتين</button>
+<div id="uc_result" class="result-container"></div>
+</div>
+<script>
+// كل وحدة = كام متر
+const UC_UNITS = [
+    ['مليمتر', 0.001], ['سنتيمتر', 0.01], ['ديسيمتر', 0.1], ['متر', 1], ['كيلومتر', 1000],
+    ['بوصة', 0.0254], ['قدم', 0.3048], ['ياردة', 0.9144], ['ميل', 1609.344],
+    ['ميل بحري', 1852], ['قدم مساحي أمريكي', 1200 / 3937]
+];
+(function () {
+    const options = UC_UNITS.map((u, i) => `<option value="${i}">${u[0]}</option>`).join('');
+    document.getElementById('uc_from').innerHTML = document.getElementById('uc_to').innerHTML = options;
+    document.getElementById('uc_from').value = 3;
+    document.getElementById('uc_to').value = 5;
+})();
+function ucFormat(v) { return String(+v.toPrecision(10)); }
+function ucCalc() {
+    const v = parseFloat(document.getElementById('uc_val').value);
+    const box = document.getElementById('uc_result');
+    if (!Number.isFinite(v)) { box.innerHTML = ''; return; }
+    const from = UC_UNITS[document.getElementById('uc_from').value];
+    const to = UC_UNITS[document.getElementById('uc_to').value];
+    const meters = v * from[1];
+    const rows = UC_UNITS.map(u => `<tr><td>${u[0]}</td><td dir="ltr">${ucFormat(meters / u[1])}</td></tr>`).join('');
+    box.innerHTML = `<p style="font-size:1.2rem; font-weight:800;">${ucFormat(v)} ${from[0]} = ${ucFormat(meters / to[1])} ${to[0]}</p>
+        <table><tr><th>الوحدة</th><th>القيمة</th></tr>${rows}</table>`;
+}
+function ucSwap() {
+    const a = document.getElementById('uc_from'), b = document.getElementById('uc_to');
+    [a.value, b.value] = [b.value, a.value];
+    ucCalc();
 }
 </script>
 </div>
