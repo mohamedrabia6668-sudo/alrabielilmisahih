@@ -910,22 +910,35 @@
 <!-- نهاية محوّل الإحداثيات -->
 
 <div class="card">
-                    <h2><i class="fas fa-draw-polygon"></i> الترافرس المغلق</h2>
-                    <p>أضف النقاط بترتيب الرصد (3 نقاط على الأقل).</p>
+                    <h2><i class="fas fa-draw-polygon"></i> الترافرس</h2>
+                    <div class="form-grid">
+                        <div class="form-group"><label>نوع الترافرس:</label><select id="t_type" onchange="travTypeChanged()">
+                            <option value="closed">مغلق (يرجع لنفس النقطة)</option>
+                            <option value="link">موصل (بين نقطتين معلومتين)</option>
+                            <option value="open">مفتوح</option>
+                        </select></div>
+                        <div class="form-group" id="t_method_box"><label>طريقة التصحيح:</label><select id="t_method" onchange="travClear()">
+                            <option value="bowditch">بوديتش (البوصلة)</option>
+                            <option value="transit">الترانزيت</option>
+                            <option value="crandall">كراندال</option>
+                            <option value="equal">التوزيع المتساوي</option>
+                        </select></div>
+                    </div>
+                    <p class="ai-note" id="t_hint"></p>
                     <div class="form-grid">
                         <div class="form-group full-width"><label>اسم النقطة:</label><input type="text" id="t_name"></div>
-                        <div class="form-group"><label>Easting:</label><input type="number" id="t_e" step="any"></div>
-                        <div class="form-group"><label>Northing:</label><input type="number" id="t_n" step="any"></div>
+                        <div class="form-group"><label>Easting:</label><input type="number" id="t_e" step="any" inputmode="decimal"></div>
+                        <div class="form-group"><label>Northing:</label><input type="number" id="t_n" step="any" inputmode="decimal"></div>
                     </div>
                     <button class="btn-calc" onclick="addTravPoint()"><i class="fas fa-plus"></i> إضافة نقطة</button>
                     <button class="btn-calc btn-ghost" onclick="removeTravPoint()"><i class="fas fa-undo"></i> حذف آخر نقطة</button>
                     <div id="t_list" class="result-container"></div>
-                    <div class="form-grid">
-                        <div class="form-group full-width"><label>إحداثيات أول نقطة كما رُصدت عند القفل [اختياري - لحساب خطأ القفل وتصحيحه]:</label></div>
-                        <div class="form-group"><label>Easting القفل:</label><input type="number" id="t_ce" step="any"></div>
-                        <div class="form-group"><label>Northing القفل:</label><input type="number" id="t_cn" step="any"></div>
+                    <div class="form-grid" id="t_close_box">
+                        <div class="form-group full-width"><label id="t_close_label"></label></div>
+                        <div class="form-group"><label>Easting:</label><input type="number" id="t_ce" step="any" inputmode="decimal" oninput="travClear()"></div>
+                        <div class="form-group"><label>Northing:</label><input type="number" id="t_cn" step="any" inputmode="decimal" oninput="travClear()"></div>
                     </div>
-                    <button class="btn-calc btn-success" onclick="closeTraverse()"><i class="fas fa-check-circle"></i> قفل الترافرس</button>
+                    <button class="btn-calc btn-success" onclick="closeTraverse()"><i class="fas fa-calculator"></i> احسب الترافرس</button>
                     <div id="t_result" class="result-container"></div>
                 </div>
 <script>
@@ -950,31 +963,80 @@
             document.getElementById('t_list').innerHTML = rows ? `<table><tr><th>النقطة</th><th>East</th><th>North</th></tr>${rows}</table>` : '';
         }
 
-        function solveTraverse(points, close) {
+        // التصحيحات لكل ضلع
+        function travCorrections(legs, fe, fn, method) {
+            const sum = f => legs.reduce((a, l) => a + f(l), 0);
+            const bow = () => { const L = sum(l => l.L); return legs.map(l => [-fe * l.L / L, -fn * l.L / L]); };
+            if (method === 'equal') return legs.map(() => [-fe / legs.length, -fn / legs.length]);
+            if (method === 'transit') {
+                const E = sum(l => Math.abs(l.de)), N = sum(l => Math.abs(l.dn)), L = sum(l => l.L);
+                // لو مفيش فروق في اتجاه معين نوزع خطأه حسب الأطوال
+                return legs.map(l => [-fe * (E > 1e-9 ? Math.abs(l.de) / E : l.L / L), -fn * (N > 1e-9 ? Math.abs(l.dn) / N : l.L / L)]);
+            }
+            if (method === 'crandall') {
+                // تصحيح الأطوال فقط مع ثبات الانحرافات (أقل مربعات)
+                const a = sum(l => l.de * l.de / l.L), b = sum(l => l.de * l.dn / l.L), c = sum(l => l.dn * l.dn / l.L);
+                const det = a * c - b * b;
+                if (Math.abs(det) < 1e-9 * (a + c) * (a + c)) return null;
+                const k1 = (-fe * c + fn * b) / det, k2 = (-fn * a + fe * b) / det;
+                return legs.map(l => { const v = k1 * l.de + k2 * l.dn; return [v * l.de / l.L, v * l.dn / l.L]; });
+            }
+            return bow();
+        }
+
+        function solveTraverse(points, type, known, method) {
             const dist = (a, b) => Math.hypot(b.e - a.e, b.n - a.n);
             let pts = points.map(p => ({ ...p })), error = null;
-            if (close) {
-                const path = [...points, close];
-                const cum = [0];
-                for (let i = 1; i < path.length; i++) cum.push(cum[i-1] + dist(path[i-1], path[i]));
-                const total = cum[cum.length - 1];
-                const fe = close.e - points[0].e, fn = close.n - points[0].n;
-                const f = Math.hypot(fe, fn);
-                pts = points.map((p, i) => ({ name: p.name, e: p.e - fe * cum[i] / total, n: p.n - fn * cum[i] / total }));
-                error = { fe, fn, f, ratio: f > 0 ? Math.round(total / f) : null };
+            if (type !== 'open' && known) {
+                // المغلق: known هي رصدة القفل على أول نقطة. الموصل: known هي الإحداثيات المعلومة لآخر نقطة
+                const path = type === 'closed' ? [...points, known] : points;
+                const target = type === 'closed' ? points[0] : known;
+                const last = path[path.length - 1];
+                const fe = last.e - target.e, fn = last.n - target.n;
+                const legs = path.slice(1).map((b, i) => ({ de: b.e - path[i].e, dn: b.n - path[i].n, L: dist(path[i], b) }));
+                if (legs.some(l => l.L === 0)) return { problem: 'فيه نقطتين متتاليتين بنفس الإحداثيات.' };
+                const corr = travCorrections(legs, fe, fn, method);
+                if (!corr) return { problem: 'كراندال مش بينفع لما كل الأضلاع على خط واحد، اختار طريقة تانية.' };
+                let se = 0, sn = 0;
+                pts = points.map((p, i) => {
+                    if (i) { se += corr[i-1][0]; sn += corr[i-1][1]; }
+                    return { name: p.name, e: p.e + se, n: p.n + sn };
+                });
+                const f = Math.hypot(fe, fn), total = legs.reduce((a, l) => a + l.L, 0);
+                error = { fe, fn, f, ratio: f > 1e-9 ? Math.round(total / f) : null };
             }
             let perimeter = 0, twice = 0;
-            const sides = pts.map((a, i) => {
+            const count = type === 'closed' ? pts.length : pts.length - 1;
+            const sides = pts.slice(0, count).map((a, i) => {
                 const b = pts[(i + 1) % pts.length];
                 const d = dist(a, b);
                 const az = (Math.atan2(b.e - a.e, b.n - a.n) * 180 / Math.PI + 360) % 360;
                 perimeter += d;
-                // الطرح من أول نقطة للحفاظ على دقة المساحة
                 twice += (a.e - pts[0].e) * (b.n - pts[0].n) - (b.e - pts[0].e) * (a.n - pts[0].n);
                 return { from: a.name, to: b.name, d, az };
             });
-            return { pts, sides, perimeter, area: Math.abs(twice) / 2, error };
+            return { pts, sides, perimeter, area: type === 'closed' ? Math.abs(twice) / 2 : null, error };
         }
+
+        function travClear() { document.getElementById('t_result').innerHTML = ''; }
+
+        function travTypeChanged() {
+            const type = document.getElementById('t_type').value;
+            const show = type === 'open' ? 'none' : '';
+            document.getElementById('t_close_box').style.display = show;
+            document.getElementById('t_method_box').style.display = show;
+            document.getElementById('t_hint').textContent = {
+                closed: 'أضف 3 نقاط على الأقل بترتيب الرصد، ومتكررش أول نقطة في القائمة.',
+                link: 'أول نقطة هي المعلومة اللي بدأت منها، وآخر نقطة هي إحداثيات النهاية كما رصدتها.',
+                open: 'أضف نقطتين على الأقل. المفتوح ملوش تحقيق ولا تصحيح.'
+            }[type];
+            document.getElementById('t_close_label').textContent = type === 'link'
+                ? 'الإحداثيات المعلومة لنقطة النهاية:'
+                : 'إحداثيات أول نقطة كما رُصدت عند القفل [اختياري]:';
+            document.getElementById('t_ce').value = document.getElementById('t_cn').value = '';
+            travClear();
+        }
+        travTypeChanged();
 
         function travDMS(deg) {
             const t = Math.round(deg * 36000) % 12960000;
@@ -982,27 +1044,31 @@
         }
 
         function closeTraverse() {
-            if (travPoints.length < 3) return alert("أضف 3 نقاط على الأقل.");
+            const type = document.getElementById('t_type').value;
+            const sel = document.getElementById('t_method');
+            const min = type === 'closed' ? 3 : 2;
+            if (travPoints.length < min) return alert('أضف ' + min + ' نقاط على الأقل.');
             const ce = parseFloat(document.getElementById('t_ce').value);
             const cn = parseFloat(document.getElementById('t_cn').value);
-            if (isNaN(ce) !== isNaN(cn)) return alert("أدخل شرق وشمال القفل معاً أو اتركهما فارغين.");
-            const r = solveTraverse(travPoints, isNaN(ce) ? null : { e: ce, n: cn });
+            if (type !== 'open' && isNaN(ce) !== isNaN(cn)) return alert("أدخل الشرق والشمال معاً.");
+            if (type === 'link' && isNaN(ce)) return alert("أدخل الإحداثيات المعلومة لنقطة النهاية.");
+            const r = solveTraverse(travPoints, type, isNaN(ce) ? null : { e: ce, n: cn }, sel.value);
+            if (r.problem) return alert(r.problem);
             const coords = r.pts.map(p => `<tr><td>${p.name}</td><td>${p.e.toFixed(3)}</td><td>${p.n.toFixed(3)}</td></tr>`).join('');
             const sides = r.sides.map(x => `<tr><td>${x.from} - ${x.to}</td><td>${x.d.toFixed(3)}</td><td dir="ltr">${travDMS(x.az)}</td></tr>`).join('');
             const err = r.error
-                ? `<p>خطأ الشرق: ${r.error.fe.toFixed(3)} م | خطأ الشمال: ${r.error.fn.toFixed(3)} م | خطأ القفل: ${r.error.f.toFixed(3)} م | الدقة: ${r.error.ratio ? '1 : ' + r.error.ratio : 'بدون خطأ'}</p>`
-                : '';
+                ? `<p>الطريقة: ${sel.options[sel.selectedIndex].text}<br>خطأ الشرق: ${r.error.fe.toFixed(3)} م | خطأ الشمال: ${r.error.fn.toFixed(3)} م<br>خطأ القفل: ${r.error.f.toFixed(3)} م | الدقة: ${r.error.ratio ? '1 : ' + r.error.ratio : 'بدون خطأ'}</p>`
+                : '<p>بدون تصحيح.</p>';
+            const area = r.area === null ? '' : `<tr><td>المساحة (م²)</td><td colspan="2">${r.area.toFixed(3)}</td></tr>`;
             document.getElementById('t_result').innerHTML = `<div id="printTravArea" style="overflow-x:auto;">${err}
                 <table id="exportTravTable"><tr><th>الضلع</th><th>الطول (م)</th><th>الانحراف</th></tr>${sides}
                 <tr><th>النقطة</th><th>${r.error ? 'East المصحح' : 'East'}</th><th>${r.error ? 'North المصحح' : 'North'}</th></tr>${coords}
-                <tr><td>المحيط (م)</td><td colspan="2">${r.perimeter.toFixed(3)}</td></tr>
-                <tr><td>المساحة (م²)</td><td colspan="2">${r.area.toFixed(3)}</td></tr></table></div>
+                <tr><td>${type === 'closed' ? 'المحيط (م)' : 'الطول الكلي (م)'}</td><td colspan="2">${r.perimeter.toFixed(3)}</td></tr>${area}</table></div>
                 <div style="display:flex; gap:10px; margin-top:10px;">
-                    <button class="btn-calc btn-success" style="flex:1;" onclick="exportTableToCSV('exportTravTable', 'الترافرس_المغلق')"><i class="fas fa-file-excel"></i> تصدير Excel</button>
+                    <button class="btn-calc btn-success" style="flex:1;" onclick="exportTableToCSV('exportTravTable', 'الترافرس')"><i class="fas fa-file-excel"></i> تصدير Excel</button>
                     <button class="btn-calc btn-pdf" style="flex:1;" onclick="exportElementToPDF('printTravArea', 'تقرير_الترافرس')"><i class="fas fa-file-pdf"></i> تحميل PDF</button>
                 </div>`;
         }
-
 </script>
 </div>
 
