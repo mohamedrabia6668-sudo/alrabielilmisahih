@@ -774,9 +774,237 @@
                             <button class="btn-calc btn-ghost" style="color:var(--danger);border-color:var(--danger);" onclick="myPtsClear()"><i class="fas fa-trash"></i> مسح الكل</button>
                         </div>
                     </div>
-                    <p class="ai-note" style="margin-top:14px;">الإحداثيات على نظام WGS84 (نفس الـ GPS). لو شغلك على نظام محلي (الحزام الأحمر / المصري القديم) لازم تحويل منفصل.</p>
+                    <p class="ai-note" style="margin-top:14px;">الإحداثيات على نظام WGS84 (نفس الـ GPS). للتحويل لـ ETM (المصري القديم) استخدم المحوّل اللي تحت.</p>
                 </div>
-            </div>
+            <!-- بداية محوّل الإحداثيات -->
+<div id="cx" class="card" dir="rtl">
+<style>
+#cx label{display:block;margin:10px 0 4px;font-weight:700}
+#cx input,#cx select{width:100%}
+#cx .r{border:1px solid #ccc;border-radius:12px;padding:10px 12px;margin-top:8px}
+#cx .r b{display:block;direction:ltr;text-align:right;user-select:all}
+</style>
+<h2><i class="fas fa-right-left"></i> تحويل إحداثيات بالإدخال اليدوي</h2>
+<label>من نظام</label><select id="cx_from"></select>
+<label id="cx_l1"></label><input id="cx_1" dir="ltr">
+<label id="cx_l2"></label><input id="cx_2" dir="ltr">
+<label>إلى نظام</label><select id="cx_to"></select>
+<label>تصحيح ETM شرق / شمال (متر) [اختياري]</label>
+<div style="display:flex;gap:8px"><input id="cx_de" type="number" step="any" placeholder="ΔE"><input id="cx_dn" type="number" step="any" placeholder="ΔN"></div>
+<button type="button" class="btn-calc" id="cx_go">تحويل</button>
+<div id="cx_out"></div>
+<script>
+(function () {
+  const $ = id => document.getElementById('cx_' + id), R = Math.PI / 180;
+  const W = { a: 6378137, f: 1 / 298.257223563 }, H = { a: 6378200, f: 1 / 298.3 };
+  const SYS = { geo: 'درجات (WGS84)', u35: 'UTM 35N', u36: 'UTM 36N', u37: 'UTM 37N',
+    blue: 'ETM الحزام الأزرق', red: 'ETM الحزام الأحمر', purple: 'ETM الحزام البنفسجي' };
+  const utm = z => ({ el: W, lon0: z * 6 - 183, lat0: 0, k: 0.9996, fe: 500000, fn: 0 });
+  const etm = (lon0, fe, fn) => ({ el: H, lon0, lat0: 30, k: 1, fe, fn, egypt: true });
+  const P = { u35: utm(35), u36: utm(36), u37: utm(37),
+    blue: etm(35, 300000, 1100000), red: etm(31, 615000, 810000), purple: etm(27, 700000, 200000) };
+
+  // سلسلة Krüger لإسقاط مركاتور المستعرض
+  function series(el) {
+    const n = el.f / (2 - el.f);
+    return { A: el.a / (1 + n) * (1 + n*n/4 + n**4/64), e: Math.sqrt(el.f * (2 - el.f)),
+      al: [n/2 - 2*n*n/3 + 5*n**3/16, 13*n*n/48 - 3*n**3/5, 61*n**3/240],
+      be: [n/2 - 2*n*n/3 + 37*n**3/96, n*n/48 + n**3/15, 17*n**3/480],
+      de: [2*n - 2*n*n/3 - 2*n**3, 7*n*n/3 - 8*n**3/5, 56*n**3/15] };
+  }
+  function forward(lat, lon, p) {
+    const s = series(p.el);
+    const run = (la, d) => {
+      const t = Math.sinh(Math.atanh(Math.sin(la)) - s.e * Math.atanh(s.e * Math.sin(la)));
+      const xi = Math.atan2(t, Math.cos(d)), eta = Math.atanh(Math.sin(d) / Math.hypot(1, t));
+      let x = xi, y = eta;
+      s.al.forEach((a, i) => { const k = 2*i + 2;
+        x += a * Math.sin(k*xi) * Math.cosh(k*eta); y += a * Math.cos(k*xi) * Math.sinh(k*eta); });
+      return [p.k * s.A * x, p.k * s.A * y];
+    };
+    const [x, y] = run(lat, lon - p.lon0 * R);
+    return [p.fe + y, p.fn + x - run(p.lat0 * R, 0)[0]];
+  }
+  function inverse(E, N, p) {
+    const s = series(p.el);
+    const x0 = forward(p.lat0 * R, p.lon0 * R, { ...p, fn: 0, lat0: 0 })[1];
+    const xi = (N - p.fn + x0) / (p.k * s.A), eta = (E - p.fe) / (p.k * s.A);
+    let x = xi, y = eta;
+    s.be.forEach((b, i) => { const k = 2*i + 2;
+      x -= b * Math.sin(k*xi) * Math.cosh(k*eta); y -= b * Math.cos(k*xi) * Math.sinh(k*eta); });
+    const chi = Math.asin(Math.sin(x) / Math.cosh(y));
+    let lat = chi;
+    s.de.forEach((d, i) => lat += d * Math.sin((2*i + 2) * chi));
+    return [lat, p.lon0 * R + Math.atan2(Math.sinh(y), Math.cos(x))];
+  }
+  // إزاحة المرجع بين WGS84 و مصر 1907
+  function shift(lat, lon, from, to, d) {
+    const e1 = from.f * (2 - from.f), e2 = to.f * (2 - to.f);
+    const v = from.a / Math.sqrt(1 - e1 * Math.sin(lat)**2);
+    const X = v * Math.cos(lat) * Math.cos(lon) + d[0], Y = v * Math.cos(lat) * Math.sin(lon) + d[1];
+    const Z = v * (1 - e1) * Math.sin(lat) + d[2], r = Math.hypot(X, Y);
+    let la = Math.atan2(Z, r * (1 - e2));
+    for (let i = 0; i < 6; i++)
+      la = Math.atan2(Z + e2 * to.a / Math.sqrt(1 - e2 * Math.sin(la)**2) * Math.sin(la), r);
+    return [la, Math.atan2(Y, X)];
+  }
+  // يقبل 30.0225 أو 30 1 21.06
+  function angle(t) {
+    const a = (t.match(/\d+(\.\d+)?/g) || []).map(Number);
+    if (!a.length || a.length > 3) return NaN;
+    return (/^\s*-|[SWsw]/.test(t) ? -1 : 1) * (a[0] + (a[1] || 0) / 60 + (a[2] || 0) / 3600);
+  }
+  function dms(v) {
+    const t = Math.round(Math.abs(v) * 360000);
+    return Math.floor(t / 360000) + '° ' + Math.floor(t % 360000 / 6000) + "' " + (t % 6000 / 100).toFixed(2) + '"';
+  }
+
+  function convert() {
+    const from = $('from').value, to = $('to').value;
+    const de = +$('de').value || 0, dn = +$('dn').value || 0;
+    const show = h => $('out').innerHTML = h;
+    let lat, lon;
+    if (from === 'geo') {
+      const a = angle($('1').value), b = angle($('2').value);
+      if (!(a >= 21 && a <= 33 && b >= 24 && b <= 38)) return show('<div class="r">راجع خط العرض والطول (داخل مصر).</div>');
+      lat = a * R; lon = b * R;
+    } else {
+      let E = parseFloat($('1').value), N = parseFloat($('2').value);
+      if (isNaN(E) || isNaN(N)) return show('<div class="r">أدخل الشرق والشمال.</div>');
+      const p = P[from];
+      if (p.egypt) { E -= de; N -= dn; }
+      [lat, lon] = inverse(E, N, p);
+      if (p.egypt) [lat, lon] = shift(lat, lon, H, W, [-130, 110, -13]);
+      if (!(lat/R >= 21 && lat/R <= 33 && lon/R >= 24 && lon/R <= 38)) return show('<div class="r">الناتج خارج مصر، راجع الأرقام والنظام.</div>');
+    }
+    const keys = to === 'all' ? Object.keys(SYS) : [to];
+    // في "كل الأنظمة" نعرض الزون والحزام المناسبين للنقطة فقط
+    const zone = 'u' + (Math.floor(lon / R / 6) + 31);
+    const belt = lon / R >= 33 ? 'blue' : lon / R >= 29 ? 'red' : 'purple';
+    show(keys.filter(k => to !== 'all' || k === 'geo' || k === zone || k === belt).map(k => {
+      if (k === 'geo') return `<div class="r">${SYS.geo}<b>${(lat/R).toFixed(7)}, ${(lon/R).toFixed(7)}</b><b>${dms(lat/R)} N &nbsp; ${dms(lon/R)} E</b></div>`;
+      const p = P[k];
+      let [E, N] = p.egypt ? forward(...shift(lat, lon, W, H, [130, -110, 13]), p) : forward(lat, lon, p);
+      if (p.egypt) { E += de; N += dn; }
+      return `<div class="r">${SYS[k]}<b>E = ${E.toFixed(3)}</b><b>N = ${N.toFixed(3)}</b></div>`;
+    }).join(''));
+  }
+
+  const opts = Object.entries(SYS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('from').innerHTML = opts;
+  $('from').value = 'u36';
+  $('to').innerHTML = '<option value="all">كل الأنظمة</option>' + opts;
+  const labels = () => {
+    const g = $('from').value === 'geo';
+    $('l1').textContent = g ? 'خط العرض (Lat)' : 'الشرق (E)';
+    $('l2').textContent = g ? 'خط الطول (Lon)' : 'الشمال (N)';
+    $('1').inputMode = $('2').inputMode = g ? 'text' : 'decimal';
+    $('1').value = $('2').value = $('out').innerHTML = '';
+  };
+  $('from').onchange = labels;
+  $('go').onclick = convert;
+  labels();
+})();
+</script>
+</div>
+<!-- نهاية محوّل الإحداثيات -->
+
+<div class="card">
+                    <h2><i class="fas fa-draw-polygon"></i> الترافرس المغلق</h2>
+                    <p>أضف النقاط بترتيب الرصد (3 نقاط على الأقل).</p>
+                    <div class="form-grid">
+                        <div class="form-group full-width"><label>اسم النقطة:</label><input type="text" id="t_name"></div>
+                        <div class="form-group"><label>Easting:</label><input type="number" id="t_e" step="any"></div>
+                        <div class="form-group"><label>Northing:</label><input type="number" id="t_n" step="any"></div>
+                    </div>
+                    <button class="btn-calc" onclick="addTravPoint()"><i class="fas fa-plus"></i> إضافة نقطة</button>
+                    <button class="btn-calc btn-ghost" onclick="removeTravPoint()"><i class="fas fa-undo"></i> حذف آخر نقطة</button>
+                    <div id="t_list" class="result-container"></div>
+                    <div class="form-grid">
+                        <div class="form-group full-width"><label>إحداثيات أول نقطة كما رُصدت عند القفل [اختياري - لحساب خطأ القفل وتصحيحه]:</label></div>
+                        <div class="form-group"><label>Easting القفل:</label><input type="number" id="t_ce" step="any"></div>
+                        <div class="form-group"><label>Northing القفل:</label><input type="number" id="t_cn" step="any"></div>
+                    </div>
+                    <button class="btn-calc btn-success" onclick="closeTraverse()"><i class="fas fa-check-circle"></i> قفل الترافرس</button>
+                    <div id="t_result" class="result-container"></div>
+                </div>
+<script>
+        // --- الترافرس المغلق (تصحيح بطريقة Bowditch) ---
+        let travPoints = [];
+
+        function addTravPoint() {
+            const e = parseFloat(document.getElementById('t_e').value);
+            const n = parseFloat(document.getElementById('t_n').value);
+            if (isNaN(e) || isNaN(n)) return alert("أدخل إحداثيات صحيحة.");
+            const name = (document.getElementById('t_name').value.trim() || 'P' + (travPoints.length + 1)).replace(/[<>&]/g, '');
+            travPoints.push({ name, e, n });
+            ['t_name', 't_e', 't_n'].forEach(id => document.getElementById(id).value = '');
+            renderTravList();
+        }
+
+        function removeTravPoint() { travPoints.pop(); renderTravList(); }
+
+        function renderTravList() {
+            document.getElementById('t_result').innerHTML = '';
+            const rows = travPoints.map(p => `<tr><td>${p.name}</td><td>${p.e.toFixed(3)}</td><td>${p.n.toFixed(3)}</td></tr>`).join('');
+            document.getElementById('t_list').innerHTML = rows ? `<table><tr><th>النقطة</th><th>East</th><th>North</th></tr>${rows}</table>` : '';
+        }
+
+        function solveTraverse(points, close) {
+            const dist = (a, b) => Math.hypot(b.e - a.e, b.n - a.n);
+            let pts = points.map(p => ({ ...p })), error = null;
+            if (close) {
+                const path = [...points, close];
+                const cum = [0];
+                for (let i = 1; i < path.length; i++) cum.push(cum[i-1] + dist(path[i-1], path[i]));
+                const total = cum[cum.length - 1];
+                const fe = close.e - points[0].e, fn = close.n - points[0].n;
+                const f = Math.hypot(fe, fn);
+                pts = points.map((p, i) => ({ name: p.name, e: p.e - fe * cum[i] / total, n: p.n - fn * cum[i] / total }));
+                error = { fe, fn, f, ratio: f > 0 ? Math.round(total / f) : null };
+            }
+            let perimeter = 0, twice = 0;
+            const sides = pts.map((a, i) => {
+                const b = pts[(i + 1) % pts.length];
+                const d = dist(a, b);
+                const az = (Math.atan2(b.e - a.e, b.n - a.n) * 180 / Math.PI + 360) % 360;
+                perimeter += d;
+                // الطرح من أول نقطة للحفاظ على دقة المساحة
+                twice += (a.e - pts[0].e) * (b.n - pts[0].n) - (b.e - pts[0].e) * (a.n - pts[0].n);
+                return { from: a.name, to: b.name, d, az };
+            });
+            return { pts, sides, perimeter, area: Math.abs(twice) / 2, error };
+        }
+
+        function travDMS(deg) {
+            const t = Math.round(deg * 36000) % 12960000;
+            return `${Math.floor(t / 36000)}° ${Math.floor(t % 36000 / 600)}' ${(t % 600 / 10).toFixed(1)}"`;
+        }
+
+        function closeTraverse() {
+            if (travPoints.length < 3) return alert("أضف 3 نقاط على الأقل.");
+            const ce = parseFloat(document.getElementById('t_ce').value);
+            const cn = parseFloat(document.getElementById('t_cn').value);
+            if (isNaN(ce) !== isNaN(cn)) return alert("أدخل شرق وشمال القفل معاً أو اتركهما فارغين.");
+            const r = solveTraverse(travPoints, isNaN(ce) ? null : { e: ce, n: cn });
+            const coords = r.pts.map(p => `<tr><td>${p.name}</td><td>${p.e.toFixed(3)}</td><td>${p.n.toFixed(3)}</td></tr>`).join('');
+            const sides = r.sides.map(x => `<tr><td>${x.from} - ${x.to}</td><td>${x.d.toFixed(3)}</td><td dir="ltr">${travDMS(x.az)}</td></tr>`).join('');
+            const err = r.error
+                ? `<p>خطأ الشرق: ${r.error.fe.toFixed(3)} م | خطأ الشمال: ${r.error.fn.toFixed(3)} م | خطأ القفل: ${r.error.f.toFixed(3)} م | الدقة: ${r.error.ratio ? '1 : ' + r.error.ratio : 'بدون خطأ'}</p>`
+                : '';
+            document.getElementById('t_result').innerHTML = `<div id="printTravArea" style="overflow-x:auto;">${err}
+                <table id="exportTravTable"><tr><th>الضلع</th><th>الطول (م)</th><th>الانحراف</th></tr>${sides}
+                <tr><th>النقطة</th><th>${r.error ? 'East المصحح' : 'East'}</th><th>${r.error ? 'North المصحح' : 'North'}</th></tr>${coords}
+                <tr><td>المحيط (م)</td><td colspan="2">${r.perimeter.toFixed(3)}</td></tr>
+                <tr><td>المساحة (م²)</td><td colspan="2">${r.area.toFixed(3)}</td></tr></table></div>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button class="btn-calc btn-success" style="flex:1;" onclick="exportTableToCSV('exportTravTable', 'الترافرس_المغلق')"><i class="fas fa-file-excel"></i> تصدير Excel</button>
+                    <button class="btn-calc btn-pdf" style="flex:1;" onclick="exportElementToPDF('printTravArea', 'تقرير_الترافرس')"><i class="fas fa-file-pdf"></i> تحميل PDF</button>
+                </div>`;
+        }
+
+</script>
+</div>
 
             <!-- 6. ملاحظات (كتابة حرة + آلة حاسبة) -->
             <div id="tab-notebook" class="section">
