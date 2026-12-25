@@ -555,6 +555,7 @@
         <button class="drawer-nav-btn" onclick="openTab('tab-coords', this)"><i class="fas fa-location-crosshairs"></i> إحداثياتي</button>
 <button class="drawer-nav-btn" onclick="openTab('tab-convert', this)"><i class="fas fa-right-left"></i> تحويل إحداثيات</button>
 <button class="drawer-nav-btn" onclick="openTab('tab-traverse', this)"><i class="fas fa-draw-polygon"></i> تصحيح الترافرس</button>
+<button class="drawer-nav-btn" onclick="openTab('tab-files', this)"><i class="fas fa-file-export"></i> تحويل صيغ الملفات</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-notebook', this)"><i class="fas fa-edit"></i> ملاحظات</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-formulas', this)"><i class="fas fa-book-open"></i> القوانين</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-ai', this)"><i class="fas fa-microchip"></i> المساعد الذكي</button>
@@ -616,6 +617,11 @@
 <i class="fas fa-draw-polygon"></i>
 <h3>تصحيح الترافرس</h3>
 <span>مغلق وموصل ومفتوح بأربع طرق</span>
+</div>
+<div class="quick-card" onclick="openTabFromCard('tab-files')">
+<i class="fas fa-file-export"></i>
+<h3>تحويل صيغ الملفات</h3>
+<span>Excel و CSV و TXT</span>
 </div>
 <div class="quick-card" onclick="openTabFromCard('tab-notebook')">
                             <i class="fas fa-edit"></i>
@@ -1092,6 +1098,123 @@
                     <button class="btn-calc btn-pdf" style="flex:1;" onclick="exportElementToPDF('printTravArea', 'تقرير_الترافرس')"><i class="fas fa-file-pdf"></i> تحميل PDF</button>
                 </div>`;
         }
+</script>
+</div>
+
+<div id="tab-files" class="section">
+<div class="card">
+<h2><i class="fas fa-file-export"></i> تحويل صيغ الملفات</h2>
+<p class="ai-note">ارفع ملف Excel أو CSV أو TXT وحوّله للصيغة اللي محتاجها. الملف بيتحول على جهازك.</p>
+<div class="form-grid">
+<div class="form-group full-width"><label>اختار الملف:</label><input type="file" id="fc_file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt" onchange="fcLoad(this)"></div>
+<div class="form-group"><label>الشيت:</label><select id="fc_sheet" onchange="fcPreview()"></select></div>
+<div class="form-group"><label>حوّل إلى:</label><select id="fc_type">
+<option value="tab">نص بفاصل Tab (.txt)</option>
+<option value="space">نص بفاصل مسافة (.txt)</option>
+<option value="comma">CSV بفاصلة (.csv)</option>
+<option value="semi">CSV بفاصلة منقوطة (.csv)</option>
+<option value="xlsx">Excel (.xlsx)</option>
+<option value="xls">Excel 97-2003 (.xls)</option>
+<option value="ods">OpenDocument (.ods)</option>
+</select></div>
+</div>
+<button class="btn-calc btn-success" onclick="fcConvert()"><i class="fas fa-download"></i> تحويل وتحميل</button>
+<div id="fc_preview" class="result-container"></div>
+</div>
+<script>
+let fcBook = null, fcName = '';
+
+async function fcLoad(input) {
+    const f = input.files[0], box = document.getElementById('fc_preview');
+    fcBook = null;
+    document.getElementById('fc_sheet').innerHTML = box.innerHTML = '';
+    if (!f) return;
+    box.textContent = 'جاري قراءة الملف...';
+    try {
+        await lbLoadXLSX();
+        const buf = await f.arrayBuffer();
+        if (/\.(csv|txt)$/i.test(f.name)) {
+            let text;
+            const head = new Uint8Array(buf.slice(0, 2));
+            if (head[0] === 255 && head[1] === 254) text = new TextDecoder('utf-16le').decode(buf);
+            else try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+            catch (e) { text = new TextDecoder('windows-1256').decode(buf); }
+            const first = text.split('\n')[0];
+            const sep = ['\t', ';', ','].find(c => first.includes(c));
+            const rows = text.replace(/\r/g, '').split('\n').filter(l => l.trim());
+            // الملفات المفصولة بمسافات بنقسمها بنفسنا
+            fcBook = sep ? XLSX.read(text, { type: 'string', raw: true, FS: sep })
+                : { SheetNames: ['Sheet1'], Sheets: { Sheet1: XLSX.utils.aoa_to_sheet(rows.map(l => l.trim().split(/\s+/))) } };
+        } else {
+            fcBook = XLSX.read(buf, { type: 'array', cellNF: true });
+        }
+        fcName = f.name.replace(/\.[^.]+$/, '');
+        const sel = document.getElementById('fc_sheet');
+        fcBook.SheetNames.forEach(n => sel.add(new Option(n, n)));
+        fcPreview();
+    } catch (e) {
+        box.textContent = 'تعذر قراءة الملف. تأكد من الإنترنت ومن إن الملف سليم.';
+    }
+}
+
+// القيم كاملة من غير تقريب، والتواريخ بشكلها الظاهر
+function fcRows() {
+    const ws = fcBook.Sheets[document.getElementById('fc_sheet').value];
+    if (!ws['!ref']) return [];
+    const range = XLSX.utils.decode_range(ws['!ref']), rows = [];
+    for (let r = range.s.r; r <= range.e.r; r++) {
+        const row = [];
+        for (let c = range.s.c; c <= range.e.c; c++) {
+            const x = ws[XLSX.utils.encode_cell({ r, c })];
+            if (!x || x.v === undefined) row.push('');
+            else if (x.t === 'n' && !(x.z && XLSX.SSF.is_date(x.z))) row.push(String(x.v));
+            else row.push(String(x.w !== undefined ? x.w : x.v));
+        }
+        if (row.some(v => v !== '')) rows.push(row);
+    }
+    return rows;
+}
+
+function fcPreview() {
+    const rows = fcRows(), table = document.createElement('table');
+    rows.slice(0, 5).forEach(r => {
+        const tr = table.insertRow();
+        r.forEach(v => tr.insertCell().textContent = v);
+    });
+    const info = document.createElement('p');
+    info.textContent = 'عدد الصفوف: ' + rows.length + ' (معاينة أول 5)';
+    document.getElementById('fc_preview').replaceChildren(info, table);
+}
+
+function fcConvert() {
+    if (!fcBook) return alert('اختار ملف الأول.');
+    const type = document.getElementById('fc_type').value;
+    const sheet = document.getElementById('fc_sheet').value;
+    let blob, ext;
+    if (['xlsx', 'xls', 'ods'].includes(type)) {
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, fcBook.Sheets[sheet], sheet);
+        ext = type;
+        blob = new Blob([XLSX.write(wb, { type: 'array', bookType: type === 'xls' ? 'biff8' : type })]);
+    } else {
+        const sep = { tab: '\t', space: ' ', comma: ',', semi: ';' }[type];
+        const clean = v => {
+            if (type === 'space') return v.trim().replace(/\s+/g, '_') || '-';
+            if (type === 'tab') return v.replace(/[\t\r\n]+/g, ' ');
+            return v.includes(sep) || /["\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+        };
+        const text = fcRows().map(r => r.map(clean).join(sep)).join('\r\n');
+        // علامة BOM بتتضاف بس لو فيه عربي، علشان أجهزة المساحة
+        const bom = /[^\x00-\x7F]/.test(text) ? '\ufeff' : '';
+        ext = type === 'tab' || type === 'space' ? 'txt' : 'csv';
+        blob = new Blob([bom + text], { type: 'text/plain;charset=utf-8' });
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fcName + '.' + ext;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 </script>
 </div>
 
