@@ -553,6 +553,8 @@
         <button class="drawer-nav-btn" onclick="openTab('tab-canal', this)"><i class="fas fa-stream"></i> الترع والمصارف</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-levelbook', this)"><i class="fas fa-file-excel"></i> ميزانية من ملف</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-coords', this)"><i class="fas fa-location-crosshairs"></i> إحداثياتي</button>
+<button class="drawer-nav-btn" onclick="openTab('tab-convert', this)"><i class="fas fa-right-left"></i> تحويل إحداثيات</button>
+<button class="drawer-nav-btn" onclick="openTab('tab-traverse', this)"><i class="fas fa-draw-polygon"></i> تصحيح الترافرس</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-notebook', this)"><i class="fas fa-edit"></i> ملاحظات</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-formulas', this)"><i class="fas fa-book-open"></i> القوانين</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-ai', this)"><i class="fas fa-microchip"></i> المساعد الذكي</button>
@@ -605,7 +607,17 @@
                             <h3>إحداثياتي</h3>
                             <span>موقعك الحالي بالـ GPS و UTM</span>
                         </div>
-                        <div class="quick-card" onclick="openTabFromCard('tab-notebook')">
+                        <div class="quick-card" onclick="openTabFromCard('tab-convert')">
+<i class="fas fa-right-left"></i>
+<h3>تحويل إحداثيات</h3>
+<span>درجات و UTM و ETM بالإدخال اليدوي</span>
+</div>
+<div class="quick-card" onclick="openTabFromCard('tab-traverse')">
+<i class="fas fa-draw-polygon"></i>
+<h3>تصحيح الترافرس</h3>
+<span>مغلق وموصل ومفتوح بأربع طرق</span>
+</div>
+<div class="quick-card" onclick="openTabFromCard('tab-notebook')">
                             <i class="fas fa-edit"></i>
                             <h3>ملاحظات</h3>
                             <span>كتابة حرة وتدوين ميداني + حاسبة</span>
@@ -774,24 +786,31 @@
                             <button class="btn-calc btn-ghost" style="color:var(--danger);border-color:var(--danger);" onclick="myPtsClear()"><i class="fas fa-trash"></i> مسح الكل</button>
                         </div>
                     </div>
-                    <p class="ai-note" style="margin-top:14px;">الإحداثيات على نظام WGS84 (نفس الـ GPS). للتحويل لـ ETM (المصري القديم) استخدم المحوّل اللي تحت.</p>
+                    <p class="ai-note" style="margin-top:14px;">الإحداثيات على نظام WGS84 (نفس الـ GPS). للتحويل لـ ETM (المصري القديم) افتح قسم «تحويل إحداثيات».</p>
                 </div>
-            <!-- بداية محوّل الإحداثيات -->
+            
+
+
+</div>
+
+            <div id="tab-convert" class="section">
+<!-- بداية محوّل الإحداثيات -->
 <div id="cx" class="card" dir="rtl">
 <style>
-#cx label{display:block;margin:10px 0 4px;font-weight:700}
-#cx input,#cx select{width:100%}
-#cx .r{border:1px solid #ccc;border-radius:12px;padding:10px 12px;margin-top:8px}
-#cx .r b{display:block;direction:ltr;text-align:right;user-select:all}
+#cx select,#cx input{width:100%}
+#cx .r{background:#f6f8f1;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:10px}
+#cx .r b{display:block;direction:ltr;text-align:right;user-select:all;font-size:1.05rem}
 </style>
-<h2><i class="fas fa-right-left"></i> تحويل إحداثيات بالإدخال اليدوي</h2>
-<label>من نظام</label><select id="cx_from"></select>
-<label id="cx_l1"></label><input id="cx_1" dir="ltr">
-<label id="cx_l2"></label><input id="cx_2" dir="ltr">
-<label>إلى نظام</label><select id="cx_to"></select>
-<label>تصحيح ETM شرق / شمال (متر) [اختياري]</label>
-<div style="display:flex;gap:8px"><input id="cx_de" type="number" step="any" placeholder="ΔE"><input id="cx_dn" type="number" step="any" placeholder="ΔN"></div>
-<button type="button" class="btn-calc" id="cx_go">تحويل</button>
+<h2><i class="fas fa-right-left"></i> تحويل الإحداثيات</h2>
+<div class="form-grid">
+<div class="form-group"><label>من نظام:</label><select id="cx_from"></select></div>
+<div class="form-group"><label>إلى نظام:</label><select id="cx_to"></select></div>
+<div class="form-group"><label id="cx_l1"></label><input id="cx_1" dir="ltr"></div>
+<div class="form-group"><label id="cx_l2"></label><input id="cx_2" dir="ltr"></div>
+<div class="form-group"><label>تصحيح ETM شرق (م) [اختياري]:</label><input id="cx_de" type="number" step="any" placeholder="0"></div>
+<div class="form-group"><label>تصحيح ETM شمال (م) [اختياري]:</label><input id="cx_dn" type="number" step="any" placeholder="0"></div>
+</div>
+<button type="button" class="btn-calc" id="cx_go"><i class="fas fa-right-left"></i> تحويل</button>
 <div id="cx_out"></div>
 <script>
 (function () {
@@ -908,9 +927,11 @@
 </script>
 </div>
 <!-- نهاية محوّل الإحداثيات -->
+</div>
 
+<div id="tab-traverse" class="section">
 <div class="card">
-                    <h2><i class="fas fa-draw-polygon"></i> الترافرس</h2>
+                    <h2><i class="fas fa-draw-polygon"></i> تصحيح الترافرس</h2>
                     <div class="form-grid">
                         <div class="form-group"><label>نوع الترافرس:</label><select id="t_type" onchange="travTypeChanged()">
                             <option value="closed">مغلق (يرجع لنفس النقطة)</option>
@@ -930,8 +951,10 @@
                         <div class="form-group"><label>Easting:</label><input type="number" id="t_e" step="any" inputmode="decimal"></div>
                         <div class="form-group"><label>Northing:</label><input type="number" id="t_n" step="any" inputmode="decimal"></div>
                     </div>
-                    <button class="btn-calc" onclick="addTravPoint()"><i class="fas fa-plus"></i> إضافة نقطة</button>
+                    <div class="cx-actions">
+<button class="btn-calc" onclick="addTravPoint()"><i class="fas fa-plus"></i> إضافة نقطة</button>
                     <button class="btn-calc btn-ghost" onclick="removeTravPoint()"><i class="fas fa-undo"></i> حذف آخر نقطة</button>
+</div>
                     <div id="t_list" class="result-container"></div>
                     <div class="form-grid" id="t_close_box">
                         <div class="form-group full-width"><label id="t_close_label"></label></div>
@@ -1072,7 +1095,7 @@
 </script>
 </div>
 
-            <!-- 6. ملاحظات (كتابة حرة + آلة حاسبة) -->
+<!-- 6. ملاحظات (كتابة حرة + آلة حاسبة) -->
             <div id="tab-notebook" class="section">
                 <div class="card">
                     <h2><i class="fas fa-edit"></i> ملاحظات ميدانية وأجندة حرة</h2>
