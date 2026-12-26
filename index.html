@@ -557,6 +557,7 @@
 <button class="drawer-nav-btn" onclick="openTab('tab-traverse', this)"><i class="fas fa-draw-polygon"></i> تصحيح الترافرس</button>
 <button class="drawer-nav-btn" onclick="openTab('tab-files', this)"><i class="fas fa-file-export"></i> تحويل صيغ الملفات</button>
 <button class="drawer-nav-btn" onclick="openTab('tab-units', this)"><i class="fas fa-ruler"></i> تحويل المقاييس</button>
+<button class="drawer-nav-btn" onclick="openTab('tab-earth', this)"><i class="fas fa-mountain"></i> حصر الحفر والردم 3D</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-notebook', this)"><i class="fas fa-edit"></i> ملاحظات</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-formulas', this)"><i class="fas fa-book-open"></i> القوانين</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-ai', this)"><i class="fas fa-microchip"></i> المساعد الذكي</button>
@@ -628,6 +629,11 @@
 <i class="fas fa-ruler"></i>
 <h3>تحويل المقاييس</h3>
 <span>متر وقدم وبوصة وميل</span>
+</div>
+<div class="quick-card" onclick="openTabFromCard('tab-earth')">
+<i class="fas fa-mountain"></i>
+<h3>حصر الحفر والردم 3D</h3>
+<span>كميات ومجسم وخريطة</span>
 </div>
 <div class="quick-card" onclick="openTabFromCard('tab-notebook')">
                             <i class="fas fa-edit"></i>
@@ -1264,6 +1270,198 @@ function ucSwap() {
     const a = document.getElementById('uc_from'), b = document.getElementById('uc_to');
     [a.value, b.value] = [b.value, a.value];
     ucCalc();
+}
+</script>
+</div>
+
+<div id="tab-earth" class="section">
+<div class="card">
+<h2><i class="fas fa-mountain"></i> حصر الحفر والردم 3D</h2>
+<p class="ai-note">كل سطر نقطة: الاسم، الشرق، الشمال، المنسوب الطبيعي، (منسوب التصميم اختياري). الإحداثيات UTM بالمتر.</p>
+<div class="form-grid">
+<div class="form-group full-width"><label>النقاط:</label><textarea id="ew_pts" rows="8" dir="ltr" style="width:100%" placeholder="P1 352400 3322200 21.35"></textarea></div>
+<div class="form-group full-width"><label>أو ارفع شيت Excel / CSV / TXT:</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this)"></div>
+<div class="form-group"><label>منسوب التصميم:</label><input type="number" id="ew_design" step="any" inputmode="decimal"></div>
+<div class="form-group"><label>زون UTM:</label><select id="ew_zone"><option>35</option><option selected>36</option><option>37</option></select></div>
+<div class="form-group"><label>أقصى طول لضلع المثلث (م) [اختياري]:</label><input type="number" id="ew_max" step="any" inputmode="decimal"></div>
+<div class="form-group"><label>تكبير الارتفاع في المجسم:</label><select id="ew_exag"><option value="1">×1 (حقيقي)</option><option value="3" selected>×3</option><option value="10">×10</option></select></div>
+</div>
+<button class="btn-calc btn-success" onclick="ewRun()"><i class="fas fa-calculator"></i> احسب وارسم</button>
+<div id="ew_result" class="result-container"></div>
+<div id="ew_map" style="height:420px; margin-top:12px; display:none; direction:ltr;"></div>
+<div id="ew_3d" style="height:420px; margin-top:12px; direction:ltr;"></div>
+</div>
+<script>
+let ewMap = null;
+function ewLoad(src) {
+    ewLoad.done = ewLoad.done || {};
+    return ewLoad.done[src] || (ewLoad.done[src] = new Promise((ok, fail) => {
+        const t = document.createElement('script');
+        t.src = src; t.onload = ok;
+        t.onerror = () => { delete ewLoad.done[src]; t.remove(); fail(); };
+        document.head.appendChild(t);
+    }));
+}
+
+async function ewFile(input) {
+    const f = input.files[0];
+    if (!f) return;
+    try {
+        if (/\.(csv|txt)$/i.test(f.name)) document.getElementById('ew_pts').value = await f.text();
+        else {
+            await lbLoadXLSX();
+            const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true });
+            document.getElementById('ew_pts').value = rows.map(r => Array.from(r, v => String(v ?? '').trim().replace(/[\s,;]+/g, '_')).join('\t')).join('\n');
+        }
+    } catch (e) { alert('تعذر قراءة الملف.'); }
+}
+
+function ewParse(text, design) {
+    const pts = [], seen = new Set();
+    let skipped = 0;
+    text.split('\n').filter(l => l.trim()).forEach(line => {
+        const t = line.trim().split(/[\s,;]+/);
+        // بندور على زوج (شرق، شمال) علشان رقم النقطة ميتحسبش إحداثي
+        const k = t.findIndex((v, i) => +v >= 100000 && +v <= 900000 && +t[i+1] >= 2000000 && +t[i+1] <= 4000000);
+        const z = Number(t[k+2]), own = Number(t[k+3]);
+        const h = t[k+3] !== undefined && Number.isFinite(own) ? own : design;
+        const key = t[k] + ' ' + t[k+1];
+        if (k < 0 || t[k+2] === undefined || !Number.isFinite(z) || !Number.isFinite(h) || seen.has(key)) { skipped++; return; }
+        seen.add(key);
+        pts.push({ name: (k ? t[0] : String(pts.length + 1)).replace(/[<>&]/g, ''), e: +t[k], n: +t[k+1], z, d: z - h });
+    });
+    return { pts, skipped };
+}
+
+// حجم الحفر والردم لمنشور مثلثي، مع تقسيمه عند خط الصفر
+function ewPrism(area, d) {
+    const net = area * (d[0] + d[1] + d[2]) / 3;
+    let cut = Math.max(net, 0), fill = Math.max(-net, 0);
+    for (let i = 0; i < 3; i++) {
+        const a = d[i], b = d[(i+1)%3], c = d[(i+2)%3];
+        if ((a > 0 && b <= 0 && c <= 0) || (a < 0 && b >= 0 && c >= 0)) {
+            const part = area * (a/(a-b)) * (a/(a-c)) * a / 3;
+            const other = net - part;
+            cut = a > 0 ? part : other;
+            fill = a > 0 ? -other : -part;
+        }
+    }
+    return { cut, fill };
+}
+
+// الجزء من المثلث اللي فيه حفر (sign = 1) أو ردم (sign = -1)
+function ewClip(tri, sign) {
+    const out = [];
+    tri.forEach((a, i) => {
+        const b = tri[(i+1)%3], da = a.d * sign, db = b.d * sign;
+        if (da >= 0) out.push(a);
+        if (da * db < 0) { const r = da / (da - db); out.push({ e: a.e + r*(b.e-a.e), n: a.n + r*(b.n-a.n) }); }
+    });
+    return out;
+}
+
+function ewLatLon(E, N, zone) {
+    const a = 6378137, e2 = 0.00669437999, k = 0.9996, ep = e2 / (1 - e2);
+    const mu = N / k / (a * (1 - e2/4 - 3*e2*e2/64));
+    const e1 = (1 - Math.sqrt(1-e2)) / (1 + Math.sqrt(1-e2));
+    const f = mu + (3*e1/2 - 27*e1**3/32) * Math.sin(2*mu) + (21*e1*e1/16) * Math.sin(4*mu) + (151*e1**3/96) * Math.sin(6*mu);
+    const C = ep * Math.cos(f)**2, T = Math.tan(f)**2, q = 1 - e2 * Math.sin(f)**2;
+    const v = a / Math.sqrt(q), r = a * (1-e2) / q**1.5, D = (E - 500000) / (v * k);
+    const lat = f - (v * Math.tan(f) / r) * (D*D/2 - (5 + 3*T + 10*C - 4*C*C - 9*ep) * D**4/24 + (61 + 90*T + 298*C + 45*T*T - 252*ep - 3*C*C) * D**6/720);
+    const lon = (D - (1 + 2*T + C) * D**3/6 + (5 - 2*C + 28*T - 3*C*C + 8*ep + 24*T*T) * D**5/120) / Math.cos(f);
+    return [lat * 180/Math.PI, zone*6 - 183 + lon * 180/Math.PI];
+}
+
+async function ewRun() {
+    const box = document.getElementById('ew_result');
+    const design = parseFloat(document.getElementById('ew_design').value);
+    const { pts, skipped } = ewParse(document.getElementById('ew_pts').value, design);
+    if (pts.length < 3) return alert('محتاج 3 نقاط صحيحة على الأقل، ومنسوب تصميم.');
+    try { await ewLoad('https://cdn.jsdelivr.net/npm/delaunator@5.0.1/delaunator.min.js'); }
+    catch (e) { return alert('محتاج إنترنت للحساب.'); }
+
+    const e0 = pts[0].e, n0 = pts[0].n;
+    const t = Delaunator.from(pts.map(p => [p.e - e0, p.n - n0])).triangles;
+    const max = parseFloat(document.getElementById('ew_max').value) || Infinity;
+    const tris = [];
+    let cut = 0, fill = 0, area = 0;
+    for (let i = 0; i < t.length; i += 3) {
+        const ids = [t[i], t[i+1], t[i+2]], [a, b, c] = ids.map(j => pts[j]);
+        if ([[a,b],[b,c],[c,a]].some(([x, y]) => Math.hypot(x.e-y.e, x.n-y.n) > max)) continue;
+        const A = Math.abs((b.e-a.e)*(c.n-a.n) - (c.e-a.e)*(b.n-a.n)) / 2;
+        const v = ewPrism(A, [a.d, b.d, c.d]);
+        cut += v.cut; fill += v.fill; area += A; tris.push(ids);
+    }
+    if (!tris.length) return alert('مفيش مثلثات. راجع النقاط أو كبّر أقصى طول للضلع.');
+
+    box.innerHTML = `<div id="printEarth"><table id="exportEarth">
+        <tr><th>البند</th><th>القيمة</th></tr>
+        <tr><td>حجم الحفر (م³)</td><td>${cut.toFixed(2)}</td></tr>
+        <tr><td>حجم الردم (م³)</td><td>${fill.toFixed(2)}</td></tr>
+        <tr><td>الصافي: حفر - ردم (م³)</td><td dir="ltr">${(cut - fill).toFixed(2)}</td></tr>
+        <tr><td>المساحة الأفقية (م²)</td><td>${area.toFixed(2)}</td></tr>
+        <tr><td>عدد النقاط / المثلثات</td><td>${pts.length} / ${tris.length}</td></tr></table></div>
+        ${skipped ? `<p>تنبيه: ${skipped} سطر متحسبش (عنوان أو بيانات ناقصة أو نقطة مكررة).</p>` : ''}
+        <p>الأحمر حفر، والأزرق ردم.</p>
+        <button class="btn-calc btn-success" onclick="exportTableToCSV('exportEarth', 'حصر_الحفر_والردم')">تصدير Excel</button>
+        <button class="btn-calc btn-pdf" onclick="exportElementToPDF('printEarth', 'حصر_الحفر_والردم')">تحميل PDF</button>`;
+
+    ewDrawMap(pts, tris);
+    ewDraw3D(pts, tris);
+}
+
+async function ewDrawMap(pts, tris) {
+    const el = document.getElementById('ew_map');
+    el.style.display = 'block';
+    try {
+        if (!document.getElementById('ew_css')) {
+            const l = document.createElement('link');
+            l.id = 'ew_css'; l.rel = 'stylesheet';
+            l.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+            document.head.appendChild(l);
+        }
+        await ewLoad('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js');
+    } catch (e) { el.textContent = 'تعذر تحميل الخريطة.'; return; }
+    if (ewMap) ewMap.remove();
+    el.textContent = '';
+    ewMap = L.map(el);
+    const zone = +document.getElementById('ew_zone').value;
+    const ll = p => ewLatLon(p.e, p.n, zone);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 21, maxNativeZoom: 18, attribution: 'Imagery © Esri' }).addTo(ewMap);
+    ewMap.fitBounds(L.latLngBounds(pts.map(ll)));
+    tris.forEach(ids => {
+        const tri = ids.map(j => pts[j]);
+        [[1, '#e53935'], [-1, '#1e88e5']].forEach(([sign, color]) => {
+            if (!tri.some(p => p.d * sign > 0)) return;
+            L.polygon(ewClip(tri, sign).map(ll), { color: '#fff', weight: 0.5, fillColor: color, fillOpacity: 0.5 }).addTo(ewMap);
+        });
+    });
+    pts.forEach(p => L.circleMarker(ll(p), { radius: 3, color: '#ffeb3b' })
+        .bindPopup(`${p.name}<br>Z = ${p.z.toFixed(3)}<br>${p.d > 0 ? 'حفر' : 'ردم'} ${Math.abs(p.d).toFixed(3)}`).addTo(ewMap));
+}
+
+async function ewDraw3D(pts, tris) {
+    const el = document.getElementById('ew_3d');
+    try { await ewLoad('https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js'); }
+    catch (e) { el.textContent = 'تعذر تحميل المجسم.'; return; }
+    const e0 = Math.min(...pts.map(p => p.e)), n0 = Math.min(...pts.map(p => p.n));
+    const x = pts.map(p => p.e - e0), y = pts.map(p => p.n - n0), z = pts.map(p => p.z);
+    const design = pts.map(p => p.z - p.d);
+    const span = Math.max(...x, ...y) || 1;
+    const rz = Math.max(...z, ...design) - Math.min(...z, ...design);
+    const lim = Math.max(...pts.map(p => Math.abs(p.d))) || 1;
+    const mesh = { type: 'mesh3d', x, y, i: tris.map(a => a[0]), j: tris.map(a => a[1]), k: tris.map(a => a[2]) };
+    Plotly.newPlot(el, [
+        { ...mesh, z, intensity: pts.map(p => p.d), cmin: -lim, cmax: lim, colorscale: [[0, '#1e88e5'], [0.5, '#eeeeee'], [1, '#e53935']], name: 'الأرض الطبيعية' },
+        { ...mesh, z: design, color: '#43a047', opacity: 0.35, name: 'التصميم' }
+    ], {
+        margin: { l: 0, r: 0, t: 0, b: 0 },
+        scene: { aspectmode: 'manual', aspectratio: {
+            x: Math.max(...x) / span || 0.1, y: Math.max(...y) / span || 0.1,
+            z: Math.max(rz * document.getElementById('ew_exag').value / span, 0.05) } }
+    }, { responsive: true });
 }
 </script>
 </div>
