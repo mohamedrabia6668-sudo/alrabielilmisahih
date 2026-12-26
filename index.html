@@ -1277,16 +1277,29 @@ function ucSwap() {
 <div id="tab-earth" class="section">
 <div class="card">
 <h2><i class="fas fa-mountain"></i> حصر الحفر والردم 3D</h2>
-<p class="ai-note" id="ew_hint"></p>
+<p class="ai-note">١- ارفع الشيت &nbsp; ٢- اكتب منسوب التصميم &nbsp; ٣- اضغط احسب</p>
 <div class="form-grid">
-<div class="form-group full-width"><label>نوع البيانات:</label><select id="ew_mode" onchange="ewMode()">
-<option value="xyz">إحداثيات ومناسيب</option>
-<option value="grid">مناسيب شبكية بدون إحداثيات</option>
-<option value="area">مناسيب فقط + المساحة الكلية</option>
-</select></div>
-<div class="form-group full-width"><label>البيانات:</label><textarea id="ew_pts" rows="8" dir="ltr" style="width:100%" placeholder="P1 352400 3322200 21.35"></textarea></div>
-<div class="form-group full-width"><label>أو ارفع شيت Excel / CSV / TXT:</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this)"></div>
-<div class="form-group"><label>منسوب التصميم:</label><input type="number" id="ew_design" step="any" inputmode="decimal"></div>
+<div class="form-group full-width"><label>ملف النقاط (Excel أو CSV أو TXT):</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this)"></div>
+<div class="form-group full-width"><label>ترتيب الأعمدة في الملف:</label><select id="ew_order">
+<option value="en">رقم النقطة ، شرق ، شمال ، منسوب</option>
+<option value="ne">رقم النقطة ، شمال ، شرق ، منسوب (ملف Civil 3D نوع PNEZD)</option></select></div>
+<div class="form-group full-width"><label>النقاط (تظهر هنا، أو اكتبها بإيدك):</label><textarea id="ew_pts" rows="7" dir="ltr" style="width:100%" placeholder="1  659989.77  812712.29  668.40"></textarea></div>
+<div class="form-group full-width"><label>منسوب التصميم:</label><input type="number" id="ew_design" step="any" inputmode="decimal"></div>
+</div>
+<div class="form-grid">
+<div class="form-group"><label>طريقة الحساب:</label><select id="ew_method">
+<option value="tin">المثلثات TIN (الأدق)</option>
+<option value="grid">المربعات (الشبكة)</option>
+<option value="secE">القطاعات العرضية (على خطوط شرق ثابت)</option>
+<option value="secN">القطاعات العرضية (على خطوط شمال ثابت)</option></select></div>
+<div class="form-group"><label>طول ضلع المربع أو المسافة بين القطاعات (م):</label><input type="number" id="ew_step" step="any" value="10" inputmode="decimal"></div>
+</div>
+<details style="margin:10px 0"><summary style="cursor:pointer; font-weight:700">إعدادات إضافية (مش لازم تغيرها)</summary>
+<div class="form-grid">
+<div class="form-group"><label>نوع البيانات:</label><select id="ew_mode" onchange="ewMode()">
+<option value="xyz">نقاط بإحداثيات ومناسيب</option>
+<option value="grid">مناسيب شبكية من غير إحداثيات</option>
+<option value="area">مناسيب ومساحة كلية فقط</option></select></div>
 <div class="form-group" data-m="xyz"><label>نظام الإحداثيات:</label><select id="ew_sys">
 <option value="auto">تلقائي</option><option value="u35">UTM 35N</option><option value="u36">UTM 36N</option><option value="u37">UTM 37N</option>
 <option value="red">ETM الأحمر</option><option value="blue">ETM الأزرق</option><option value="purple">ETM البنفسجي</option>
@@ -1298,7 +1311,9 @@ function ucSwap() {
 <div class="form-group" data-m="xyz"><label>أقصى طول لضلع المثلث (م) [اختياري]:</label><input type="number" id="ew_max" step="any" inputmode="decimal"></div>
 <div class="form-group"><label>تكبير الارتفاع في المجسم:</label><select id="ew_exag"><option value="1">×1 (حقيقي)</option><option value="3" selected>×3</option><option value="10">×10</option></select></div>
 </div>
-<button class="btn-calc btn-success" onclick="ewRun()"><i class="fas fa-calculator"></i> احسب وارسم</button>
+<p class="ai-note">المناسيب الشبكية: كل سطر صف من الشبكة. "أقصى طول لضلع المثلث" بيمنع التوصيل بين النقاط البعيدة برا حدود الموقع.</p>
+</details>
+<button class="btn-calc btn-success" onclick="ewRun()"><i class="fas fa-calculator"></i> احسب الحفر والردم</button>
 <div id="ew_result" class="result-container"></div>
 <div id="ew_map" style="height:420px; margin-top:12px; display:none; direction:ltr;"></div>
 <div id="ew_3d" style="height:420px; margin-top:12px; direction:ltr;"></div>
@@ -1334,11 +1349,6 @@ const EW_ETM = { red: [31, 615000, 810000], blue: [35, 300000, 1100000], purple:
 function ewMode() {
     const m = document.getElementById('ew_mode').value;
     document.querySelectorAll('#tab-earth [data-m]').forEach(x => x.style.display = x.dataset.m === m ? '' : 'none');
-    document.getElementById('ew_hint').textContent = {
-        xyz: 'كل سطر: الاسم (اختياري)، الشرق، الشمال، المنسوب، ومنسوب التصميم (اختياري). في الجغرافي: العرض ثم الطول.',
-        grid: 'رتب المناسيب زي الشبكة في الموقع: كل سطر صف. أو عمود واحد بالترتيب صف ورا صف، وحدد عدد نقاط الصف. من غير عناوين أو أرقام نقاط.',
-        area: 'كل سطر منسوب نقطة (آخر رقم في السطر). الحساب بمتوسط المناسيب، وده تقريبي.'
-    }[m];
     document.getElementById('ew_result').innerHTML = '';
     document.getElementById('ew_map').style.display = 'none';
     document.getElementById('ew_3d').style.display = 'none';
@@ -1441,10 +1451,153 @@ function ewLatLon(x, y, sys) {
     return [lat / r0, lon / r0];
 }
 
+let ewSurface = null, ewReport = null;
+
+// مساحة الحفر على خط طوله L ومنسوبه بيتغير من a إلى b
+function ewLine(L, a, b) {
+    if (a >= 0 && b >= 0) return L * (a + b) / 2;
+    if (a <= 0 && b <= 0) return 0;
+    const m = Math.max(a, b);
+    return L * m * m / Math.abs(a - b) / 2;
+}
+
+function ewMethod(pts, tris, method, step) {
+    const T = tris.map(ids => ids.map(j => pts[j]));
+    const area2 = ([a, b, c]) => (b.e-a.e)*(c.n-a.n) - (c.e-a.e)*(b.n-a.n);
+    let cut = 0, fill = 0, area = 0;
+    const add = (v, A) => { cut += v.cut; fill += v.fill; area += A; };
+    const min = k => pts.reduce((m, p) => Math.min(m, p[k]), Infinity);
+    const max = k => pts.reduce((m, p) => Math.max(m, p[k]), -Infinity);
+
+    if (method === 'tin') {
+        const detail = [['المثلث', 'النقاط', 'المساحة', 'حفر', 'ردم']];
+        T.forEach((t, i) => {
+            const A = Math.abs(area2(t)) / 2, v = ewPrism(A, t.map(p => p.d));
+            add(v, A);
+            detail.push([i + 1, t.map(p => p.name).join('-'), A.toFixed(2), v.cut.toFixed(3), v.fill.toFixed(3)]);
+        });
+        return { cut, fill, area, detail };
+    }
+
+    if (method === 'grid') {
+        const e0 = min('e'), n0 = min('n'), nx = Math.floor((max('e') - e0) / step + 1e-9), ny = Math.floor((max('n') - n0) / step + 1e-9);
+        if (nx * ny > 20000) return { problem: 'عدد المربعات كبير، كبّر طول الضلع.' };
+        const at = (x, y) => {
+            for (const t of T) {
+                const [a, b, c] = t, A = area2(t);
+                const u = ((b.e-x)*(c.n-y) - (c.e-x)*(b.n-y)) / A, v = ((c.e-x)*(a.n-y) - (a.e-x)*(c.n-y)) / A;
+                if (u >= -1e-7 && v >= -1e-7 && u + v <= 1 + 1e-7) return u*a.d + v*b.d + (1-u-v)*c.d;
+            }
+            return null;
+        };
+        const detail = [['المربع', 'شرق المركز', 'شمال المركز', 'حفر', 'ردم']];
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+            const x = e0 + i * step, y = n0 + j * step;
+            const d = [at(x, y), at(x + step, y), at(x + step, y + step), at(x, y + step)];
+            if (d.includes(null)) continue;
+            const h = step * step / 2, p = ewPrism(h, [d[0], d[1], d[2]]), q = ewPrism(h, [d[0], d[2], d[3]]);
+            const v = { cut: p.cut + q.cut, fill: p.fill + q.fill };
+            add(v, step * step);
+            detail.push([detail.length, (x + step/2).toFixed(2), (y + step/2).toFixed(2), v.cut.toFixed(3), v.fill.toFixed(3)]);
+        }
+        if (detail.length === 1) return { problem: 'مفيش ولا مربع كامل جوه الموقع، صغّر طول الضلع.' };
+        return { cut, fill, area, detail };
+    }
+
+    const key = method === 'secE' ? 'e' : 'n', other = method === 'secE' ? 'n' : 'e';
+    const lo = min(key), hi = max(key);
+    if ((hi - lo) / step > 5000) return { problem: 'عدد القطاعات كبير، كبّر المسافة.' };
+    const stations = [];
+    for (let x = lo; x < hi - 1e-6; x += step) stations.push(x);
+    stations.push(hi);
+    const section = x => {
+        const at = Math.min(Math.max(x + 1.3e-7, lo + 1e-6), hi - 1e-6);
+        let c = 0, f = 0, w = 0;
+        T.forEach(t => {
+            const hit = [];
+            t.forEach((a, i) => {
+                const b = t[(i+1) % 3];
+                if ((a[key] - at) * (b[key] - at) < 0) {
+                    const r = (at - a[key]) / (b[key] - a[key]);
+                    hit.push({ y: a[other] + r * (b[other] - a[other]), d: a.d + r * (b.d - a.d) });
+                }
+            });
+            if (hit.length < 2) return;
+            const L = Math.abs(hit[1].y - hit[0].y);
+            c += ewLine(L, hit[0].d, hit[1].d); f += ewLine(L, -hit[0].d, -hit[1].d); w += L;
+        });
+        return { c, f, w };
+    };
+    const detail = [['القطاع عند', 'مساحة الحفر', 'مساحة الردم', 'حجم الحفر', 'حجم الردم']];
+    let prev = null;
+    stations.forEach((x, i) => {
+        const now = section(x), L = i ? x - stations[i-1] : 0;
+        const v = { cut: i ? (prev.c + now.c) / 2 * L : 0, fill: i ? (prev.f + now.f) / 2 * L : 0 };
+        add(v, i ? (prev.w + now.w) / 2 * L : 0);
+        detail.push([x.toFixed(2), now.c.toFixed(3), now.f.toFixed(3), v.cut.toFixed(3), v.fill.toFixed(3)]);
+        prev = now;
+    });
+    return { cut, fill, area, detail };
+}
+
+async function ewDownload() {
+    const type = document.getElementById('ew_format').value, r = ewReport;
+    if (type === 'pdf') return exportElementToPDF('printEarth', 'حصر_الحفر_والردم');
+    let blob, name = 'حصر_الحفر_والردم.' + type;
+    const points = r.pts.length && r.pts[0].name !== undefined
+        ? r.pts.map(p => [p.name, p.e.toFixed(4), p.n.toFixed(4), p.z.toFixed(3), (p.z - p.d).toFixed(3)]) : [];
+    if (type === 'xlsx') {
+        try { await lbLoadXLSX(); } catch (e) { return alert('محتاج إنترنت لملف Excel.'); }
+        const wb = XLSX.utils.book_new();
+        const num = rows => rows.map(row => row.map(v => typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) ? +v : v));
+        const sheet = (title, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(num(rows)), title);
+        sheet('الملخص', r.summary);
+        if (r.detail.length) sheet('التفاصيل', r.detail);
+        if (points.length) sheet('النقاط', [['النقطة', 'شرق', 'شمال', 'أرض', 'تصميم'], ...points]);
+        blob = new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]);
+    } else if (type === 'pnezd') {
+        name = 'points_PNEZD.csv';
+        blob = new Blob([points.map(p => [p[0], p[2], p[1], p[3]].join(',')).join('\r\n')], { type: 'text/csv' });
+        if (!points.length) return alert('مفيش نقاط بإحداثيات.');
+    } else {
+        const sep = type === 'csv' ? ',' : '\t';
+        const rows = [...r.summary, [], ...r.detail];
+        blob = new Blob(['\ufeff' + rows.map(x => x.join(sep)).join('\r\n')], { type: 'text/plain;charset=utf-8' });
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// المثلثات والنقاط بإحداثياتها الحقيقية
+function ewDXF() {
+    const { pts, tris } = ewSurface, out = [0, 'SECTION', 2, 'ENTITIES'];
+    const vertex = (p, i) => out.push(10 + i, p.e, 20 + i, p.n, 30 + i, p.z);
+    tris.forEach(ids => {
+        out.push(0, '3DFACE', 8, 'EG_SURFACE');
+        [...ids, ids[2]].forEach((j, i) => vertex(pts[j], i));
+    });
+    pts.forEach(p => { out.push(0, 'POINT', 8, 'EG_POINTS'); vertex(p, 0); });
+    out.push(0, 'ENDSEC', 0, 'EOF');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out.join('\r\n')], { type: 'application/dxf' }));
+    a.download = 'surface.dxf';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 async function ewRun() {
     const get = id => document.getElementById(id).value;
     const box = document.getElementById('ew_result'), mode = get('ew_mode'), text = get('ew_pts');
     const design = parseFloat(get('ew_design'));
+    // ملفات PNEZD: بنبدل الشمال مع الشرق قبل القراءة
+    const xyzText = get('ew_order') === 'ne' ? ewTokens(text).map(t => {
+        const k = t.findIndex((v, i) => Math.abs(v) >= 1000 && Math.abs(t[i+1]) >= 1000);
+        if (k >= 0) [t[k], t[k+1]] = [t[k+1], t[k]];
+        return t.join(' ');
+    }).join('\n') : text;
     let pts = [], tris = [], notes = [], sys = 'local', cut = 0, fill = 0, area = 0;
     document.getElementById('ew_map').style.display = 'none';
     document.getElementById('ew_3d').style.display = 'none';
@@ -1454,12 +1607,12 @@ async function ewRun() {
     if (mode === 'xyz') {
         sys = get('ew_sys');
         const auto = sys === 'auto';
-        if (auto) sys = ewGuess(ewTokens(text));
-        const res = ewParse(text, design, sys);
+        if (auto) sys = ewGuess(ewTokens(xyzText));
+        const res = ewParse(xyzText, design, sys);
         pts = res.pts;
         if (pts.length < 3) return alert(res.noZ >= 3
-            ? 'الإحداثيات موجودة بس مفيش عمود منسوب. ضيف المنسوب الطبيعي بعد الشمال.'
-            : 'محتاج 3 نقاط صحيحة على الأقل، ومنسوب تصميم.');
+            ? 'الملف فيه إحداثيات بس مفيهوش مناسيب. ضيف عمود رابع فيه منسوب الأرض لكل نقطة.'
+            : !Number.isFinite(design) ? 'اكتب منسوب التصميم.' : 'محتاج 3 نقاط صحيحة على الأقل (شرق وشمال ومنسوب).');
         if (res.skipped + res.noZ) notes.push((res.skipped + res.noZ) + ' سطر متحسبش (عنوان أو بيانات ناقصة أو نقطة مكررة).');
         if (auto && sys !== 'local') notes.push('النظام اتحدد تلقائي: ' + { u36: 'UTM 36N', red: 'ETM الأحمر', geo: 'خط عرض وطول' }[sys] + '. لو غلط اختاره من القائمة واحسب تاني.');
         try { await ewLoad('https://cdn.jsdelivr.net/npm/delaunator@5.0.1/delaunator.min.js'); }
@@ -1486,26 +1639,35 @@ async function ewRun() {
         notes.push('الصافي بمتوسط المناسيب، وتوزيع الحفر والردم تقريبي. مفيش مجسم ولا خريطة لأن أماكن النقاط مش معروفة.');
     }
 
+    let detail = [], label = 'متوسط المناسيب';
     if (mode !== 'area') {
         if (!tris.length) return alert('مفيش مثلثات. راجع البيانات أو أقصى طول للضلع.');
-        tris.forEach(ids => {
-            const [a, b, c] = ids.map(j => pts[j]);
-            const A = Math.abs((b.e-a.e)*(c.n-a.n) - (c.e-a.e)*(b.n-a.n)) / 2;
-            const v = ewPrism(A, [a.d, b.d, c.d]);
-            cut += v.cut; fill += v.fill; area += A;
-        });
+        const method = get('ew_method'), step = parseFloat(get('ew_step'));
+        if (method !== 'tin' && !(step > 0)) return alert('اكتب طول المربع أو المسافة بين القطاعات.');
+        const res = ewMethod(pts, tris, method, step);
+        if (res.problem) return alert(res.problem);
+        ({ cut, fill, area, detail } = res);
+        label = { tin: 'المثلثات TIN', grid: 'المربعات ' + step + ' م', secE: 'قطاعات شرق كل ' + step + ' م', secN: 'قطاعات شمال كل ' + step + ' م' }[method];
+        if (method === 'grid') notes.push('المربعات بتحسب المربعات الكاملة بس، فالمساحة ممكن تقل عن مساحة الموقع عند الأطراف.');
     }
+    ewReport = { detail, pts: mode === 'area' ? [] : pts, summary: [['البند', 'القيمة'], ['الطريقة', label], ['حجم الحفر م3', cut.toFixed(2)],
+        ['حجم الردم م3', fill.toFixed(2)], ['الصافي حفر ناقص ردم م3', (cut - fill).toFixed(2)], ['المساحة م2', area.toFixed(2)]] };
 
     box.innerHTML = `<div id="printEarth"><table id="exportEarth">
         <tr><th>البند</th><th>القيمة</th></tr>
+        <tr><td>الطريقة</td><td>${label}</td></tr>
         <tr><td>حجم الحفر (م³)</td><td>${cut.toFixed(2)}</td></tr>
         <tr><td>حجم الردم (م³)</td><td>${fill.toFixed(2)}</td></tr>
         <tr><td>الصافي: حفر - ردم (م³)</td><td dir="ltr">${(cut - fill).toFixed(2)}</td></tr>
         <tr><td>المساحة الأفقية (م²)</td><td>${area.toFixed(2)}</td></tr>
         <tr><td>عدد النقاط</td><td>${pts.length}</td></tr></table></div>
         ${notes.map(n => `<p>${n}</p>`).join('')}
-        <button class="btn-calc btn-success" onclick="exportTableToCSV('exportEarth', 'حصر_الحفر_والردم')">تصدير Excel</button>
-        <button class="btn-calc btn-pdf" onclick="exportElementToPDF('printEarth', 'حصر_الحفر_والردم')">تحميل PDF</button>`;
+        <label>نزّل الشيت بصيغة:</label><select id="ew_format">
+        <option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="txt">نص بفاصل Tab (.txt)</option>
+        <option value="pdf">PDF</option><option value="pnezd">نقاط لـ Civil 3D (PNEZD)</option></select>
+        <button class="btn-calc btn-success" onclick="ewDownload()">تنزيل</button>
+        ${mode === 'area' ? '' : '<button class="btn-calc btn-ghost" onclick="ewDXF()">ملف DXF للمراجعة على Civil 3D</button>'}`;
+    ewSurface = { pts, tris };
 
     if (mode === 'area') return;
     if (mode === 'xyz' && sys !== 'local') ewDrawMap(pts, tris, sys);
