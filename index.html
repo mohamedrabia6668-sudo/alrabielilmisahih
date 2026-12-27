@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="theme-color" content="#12453f">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -16,7 +17,9 @@
     <meta property="og:title" content="الربيع للمساحة">
     <meta property="og:description" content="حاسبة مساحية للميول والمناسيب والصرف والإحداثيات مع قوانين وأمثلة.">
     <meta property="og:image" content="logo.png">
-    <link rel="icon" href="logo.png">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+    <link rel="shortcut icon" href="logo.png">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -55,7 +58,7 @@
             display: flex; align-items: center; justify-content: space-between; z-index: 100;
         }
         .header-left { display: flex; align-items: center; gap: 12px; }
-        .site-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; background: #fff; }
+        .site-logo { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; display: block; border: 1.5px solid rgba(217,242,61,.55); background: var(--primary); }
         .menu-toggle-btn {
             background: var(--accent); color: var(--ink); border: none;
             width: 42px; height: 42px; border-radius: 10px; cursor: pointer; font-size: 18px;
@@ -123,6 +126,7 @@
         .quick-card {
             background: #fff; border: 1px solid var(--border); padding: 12px 14px; border-radius: 12px; cursor: pointer;
             display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; text-align: start;
+            width: 100%; font: inherit; color: inherit;
         }
         .quick-card:hover { border-color: var(--primary); background: var(--accent-soft); }
         .quick-card i {
@@ -144,7 +148,6 @@
         input:focus, select:focus, textarea:focus {
             outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(217,242,61,.65);
         }
-        .hi-field { }
         .hi-field { background: var(--accent-soft); padding: 12px; border-radius: 10px; border: 1.5px solid #c5dc4a; }
         .bm-box { background: #f2f5ea; padding: 14px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border); }
         #l_hi_display {
@@ -186,11 +189,6 @@
         .action-box h4 { margin: 0 0 12px; font-size: 1rem; }
         .custom-result-box { background: #f2f5ea; border: 1px solid var(--border); padding: 14px; border-radius: 10px; text-align: center; margin-top: 12px; font-weight: 700; line-height: 2; }
 
-        .formula-item { padding: 14px; border-bottom: 1px solid var(--border); direction: ltr; text-align: left; }
-        .formula-item:last-child { border-bottom: none; }
-        .formula-ar { direction: rtl; text-align: right; }
-        .formula-item i { color: var(--primary-light) !important; }
-
         @media (max-width: 768px) {
             .form-grid { grid-template-columns: 1fr; }
             .full-width { grid-column: span 1; }
@@ -216,17 +214,6 @@
         .f-empty { text-align: center; padding: 20px; color: var(--muted); }
         .ai-note { color: var(--muted); font-size: .92rem; margin: 0 0 14px; }
         .ai-status { margin: 8px 0; font-size: .88rem; color: var(--primary); font-weight: 600; min-height: 1.2em; }
-        .ai-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-        .ai-quick button { min-height: 38px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--primary); background: transparent; color: var(--primary); font-weight: 600; font-size: .85rem; cursor: pointer; }
-        .ai-quick button:hover { background: var(--accent-soft); }
-        .ai-chat { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
-        .ai-msg { padding: 12px 14px; border-radius: 12px; white-space: pre-wrap; line-height: 1.9; max-width: 94%; }
-        .ai-msg.user { align-self: flex-start; background: var(--primary); color: #fff; }
-        .ai-msg.bot { align-self: flex-end; background: #fff; border: 1px solid var(--border); color: var(--ink); }
-        .ai-msg.err { align-self: stretch; background: #fbeaea; color: var(--danger); }
-        .ai-send { display: flex; gap: 8px; align-items: flex-end; }
-        .ai-send textarea { flex: 1; resize: none; }
-        .ai-send .btn-calc { width: auto; margin: 0; padding: 0 22px; }
         .drawer-nav-btn[hidden] { display: none; }
         .header-actions { display: flex; align-items: center; gap: 10px; }
         .auth-btn { min-height: 42px; padding: 0 12px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.55); background: transparent; color: #fff; font-weight: 600; font-size: .85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
@@ -436,7 +423,43 @@
             .offbar { background: #8a3a1f; color: #fff; font-size: .8rem; padding: 6px 12px; text-align: center; flex-shrink: 0; line-height: 1.5; }
         .offbar[hidden], .toast[hidden] { display: none; }
         .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; z-index: 5000; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: .88rem; display: flex; gap: 12px; align-items: center; max-width: 92vw; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
-        .toast button { background: var(--accent); color: var(--ink); border: none; border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+        .toast button { background: var(--accent); color: var(--ink); border: none; border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+        .toast.err { background: var(--danger); border: 1px solid #f5b4b4; }
+        .notes-status { font-size: .82rem; color: var(--success); font-weight: 600; min-height: 1.3em; margin-top: 6px; }
+        .hdr-btn.on { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+        .ew-check { display: flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; color: var(--ink); margin-top: 4px; }
+        .ew-check input { width: 20px; height: 20px; min-height: 0; flex-shrink: 0; }
+        /* وضع التباين العالي للشمس / الميدان */
+        body.outdoor {
+            --bg-color: #ffffff;
+            --card-bg: #ffffff;
+            --text-main: #000000;
+            --muted: #1f2b27;
+            --border: #12453f;
+            --primary: #092c28;
+            --accent-soft: #e6ff5c;
+        }
+        body.outdoor input, body.outdoor select, body.outdoor textarea { border: 2px solid #000; font-weight: 700; }
+        body.outdoor table { border: 2px solid #000; }
+        body.outdoor td, body.outdoor th { border-color: #000; font-weight: 700; }
+        body.outdoor .quick-card { border-width: 2px; }
+        body.outdoor .custom-result-box, body.outdoor .slope-info { border-width: 2px; font-size: 1.08rem; }
+        /* تخطيط سطح المكتب: قائمة جانبية ثابتة */
+        @media (min-width: 960px) {
+            body { display: grid; grid-template-rows: 58px auto 1fr; grid-template-columns: 270px 1fr; grid-template-areas: "hdr hdr" "off off" "side main"; }
+            header { grid-area: hdr; }
+            .offbar { grid-area: off; }
+            .side-drawer {
+                grid-area: side; position: static; width: auto; height: auto; right: auto;
+                box-shadow: none; border-left: 1px solid var(--border); overflow-y: auto; z-index: 10;
+            }
+            .side-drawer .drawer-header { display: none; }
+            .app-container { grid-area: main; min-width: 0; }
+            .main-content { padding: 22px 26px; }
+            .card { max-width: 1040px; }
+            .overlay, .menu-toggle-btn, .botnav { display: none !important; }
+            .toast { bottom: 24px; }
+        }
         footer { display: none; }
         .botnav { display: flex; background: #fff; border-top: 1px solid var(--border); flex-shrink: 0; padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 90; }
         .botnav button { flex: 1; background: none; border: none; padding: 7px 2px 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: .7rem; font-weight: 600; cursor: pointer; min-height: 58px; }
@@ -475,9 +498,117 @@
 </style>
 </head>
 <body>
+    <script>
+        const MAX_CALC_ROWS = 5000;
+        const MAX_FILE_BYTES = 25 * 1024 * 1024;
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const safeUrl = u => (typeof u === 'string' && /^https:\/\//.test(u)) ? u : '';
+        const validYtId = id => /^[A-Za-z0-9_-]{11}$/.test(String(id || '')) ? String(id) : '';
+        function csvCell(v) {
+            const s = String(v == null ? '' : v);
+            const t = s.trim();
+            const isPureNum = /^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(t);
+            const safe = (/^[=+\-@\t\r]/.test(s) && !isPureNum) ? "'" + s : s;
+            return '"' + safe.replace(/"/g, '""') + '"';
+        }
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+        async function readTextSmart(f) {
+            const buf = await f.arrayBuffer();
+            const head = new Uint8Array(buf.slice(0, 2));
+            if (head[0] === 255 && head[1] === 254) return new TextDecoder('utf-16le').decode(buf);
+            if (head[0] === 254 && head[1] === 255) return new TextDecoder('utf-16be').decode(buf);
+            try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+            catch (e) { return new TextDecoder('windows-1256').decode(buf); }
+        }
+        function arrMinMax(arr) {
+            let min = Infinity, max = -Infinity;
+            for (let i = 0; i < arr.length; i++) {
+                const v = arr[i];
+                if (v < min) min = v;
+                if (v > max) max = v;
+            }
+            return [min, max];
+        }
+        function normalizeDigits(s) {
+            return String(s == null ? '' : s)
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .replace(/٫/g, '.')
+                .replace(/[−–—]/g, '-');
+        }
+        // محلل حسابي آمن بدون eval أو Function (متوافق مع CSP الصارمة)
+        function safeCalcEval(raw) {
+            const expr = normalizeDigits(raw).replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+            if (!expr || !/^[0-9.+\-*/()]+$/.test(expr)) throw new Error('صيغة غير صالحة');
+            let i = 0;
+            function parseExpr() {
+                let v = parseTerm();
+                while (i < expr.length && (expr[i] === '+' || expr[i] === '-')) {
+                    const op = expr[i++];
+                    const r = parseTerm();
+                    v = op === '+' ? v + r : v - r;
+                }
+                return v;
+            }
+            function parseTerm() {
+                let v = parseFactor();
+                while (i < expr.length && (expr[i] === '*' || expr[i] === '/')) {
+                    const op = expr[i++];
+                    const r = parseFactor();
+                    if (op === '/') {
+                        if (r === 0) throw new Error('قسمة على صفر');
+                        v /= r;
+                    } else v *= r;
+                }
+                return v;
+            }
+            function parseFactor() {
+                if (expr[i] === '+') { i++; return parseFactor(); }
+                if (expr[i] === '-') { i++; return -parseFactor(); }
+                if (expr[i] === '(') {
+                    i++;
+                    const v = parseExpr();
+                    if (expr[i] !== ')') throw new Error('أقواس غير مغلقة');
+                    i++;
+                    return v;
+                }
+                const start = i;
+                let dot = false;
+                while (i < expr.length && ((expr[i] >= '0' && expr[i] <= '9') || expr[i] === '.')) {
+                    if (expr[i] === '.') { if (dot) throw new Error('رقم غير صالح'); dot = true; }
+                    i++;
+                }
+                if (i === start || expr.slice(start, i) === '.') throw new Error('توقع رقم');
+                return parseFloat(expr.slice(start, i));
+            }
+            const res = parseExpr();
+            if (i !== expr.length || !Number.isFinite(res)) throw new Error('عملية غير صالحة');
+            return res;
+        }
+        function toggleOutdoor() {
+            const on = document.body.classList.toggle('outdoor');
+            const btn = document.getElementById('outdoorBtn');
+            if (btn) { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); }
+            try { localStorage.setItem('rabia_outdoor', on ? '1' : '0'); } catch (e) {}
+        }
+        function uiAlert(msg) {
+            if (typeof appToast === 'function') appToast(msg, null, null, true);
+            else alert(msg);
+        }
+        try { if (localStorage.getItem('rabia_outdoor') === '1') document.body.classList.add('outdoor'); } catch (e) {}
+    </script>
     <div id="authGate" class="gate" hidden>
         <div class="gate-top">
-            <img src="logo.png" class="gate-logo" alt="">
+            <svg class="gate-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="الربيع للمساحة"><rect width="256" height="256" fill="#12453f"/><defs><clipPath id="gdm"><polygon points="128,36 220,128 128,220 36,128"/></clipPath></defs><g clip-path="url(#gdm)" fill="none" stroke="#fbfcf8" stroke-width="11" stroke-linecap="round"><path d="M30 128 C78 128, 92 84, 178 78"/><path d="M78 178 C144 172, 166 128, 226 128"/></g><polygon points="128,38 218,128 128,218 38,128" fill="none" stroke="#fbfcf8" stroke-width="13" stroke-linejoin="miter"/><line x1="128" y1="45" x2="128" y2="62" stroke="#d9f23d" stroke-width="7" stroke-linecap="round"/><g stroke="#d9f23d" stroke-width="7" stroke-linecap="round"><line x1="128" y1="95" x2="128" y2="108"/><line x1="128" y1="148" x2="128" y2="161"/><line x1="95" y1="128" x2="108" y2="128"/><line x1="148" y1="128" x2="161" y2="128"/></g><circle cx="128" cy="128" r="10.5" fill="#d9f23d"/></svg>
             <h1>الربيع للمساحة</h1>
             <p>حاسبات مساحية دقيقة، مساعد ذكي، ومجتمع مهندسين</p>
         </div>
@@ -486,7 +617,7 @@
                 <button id="gtLogin" class="on" onclick="gateMode('login')">دخول</button>
                 <button id="gtSignup" onclick="gateMode('signup')">إنشاء حساب</button>
             </div>
-            <div class="gf" id="gfName" hidden><i class="fas fa-user"></i><input id="gName" placeholder="الاسم" autocomplete="name"></div>
+            <div class="gf" id="gfName" hidden><i class="fas fa-user"></i><input id="gName" placeholder="الاسم" autocomplete="name" maxlength="80"></div>
             <div class="gf"><i class="fas fa-envelope"></i><input id="gEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email"></div>
             <div class="gf"><i class="fas fa-lock"></i><input id="gPass" type="password" placeholder="كلمة السر (6 حروف على الأقل)" autocomplete="current-password" onkeydown="if (event.key === 'Enter') gateSubmit()"><button type="button" class="eye" onclick="togglePass()" aria-label="إظهار كلمة السر"><i class="fas fa-eye"></i></button></div>
             <div id="gErr" class="gate-err"></div>
@@ -496,7 +627,7 @@
             <button class="gate-btn google" onclick="Cloud.signIn()"><i class="fab fa-google"></i> المتابعة بحساب جوجل</button>
             <button class="gate-guest" onclick="gateGuest()">تصفح كزائر</button>
             <button class="gate-help" onclick="openContact()"><i class="fas fa-headset"></i> محتاج مساعدة؟ تواصل معنا</button>
-            <button class="gate-help" onclick="window.open('legal.html', '_blank')">بالمتابعة إنت موافق على <u>الشروط وسياسة الخصوصية</u></button>
+            <button class="gate-help" onclick="window.open('legal.html', '_blank', 'noopener,noreferrer')">بالمتابعة إنت موافق على <u>الشروط وسياسة الخصوصية</u></button>
         </div>
     </div>
     <div id="contactSheet" class="sheet" hidden onclick="if (event.target === this) closeContact()">
@@ -509,7 +640,7 @@
                 <button class="on" onclick="cPick('سؤال', this)">سؤال</button>
                 <button onclick="cPick('استفسار', this)">استفسار</button>
             </div>
-            <textarea id="cText" rows="3" placeholder="اكتب رسالتك هنا..."></textarea>
+            <textarea id="cText" rows="3" maxlength="2000" placeholder="اكتب رسالتك هنا..."></textarea>
             <div class="csend">
                 <button class="wa" onclick="cWA()"><i class="fab fa-whatsapp"></i> واتساب</button>
                 <button class="ml" onclick="cMail()"><i class="fas fa-envelope"></i> إيميل</button>
@@ -527,13 +658,14 @@
     <!-- الشريط العلوي -->
     <header>
         <div class="header-left">
-            <img src="logo.png" alt="الربيع للمساحة" class="site-logo" onerror="this.style.display='none'">
+            <svg class="site-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="الربيع للمساحة"><rect width="256" height="256" fill="#12453f"/><defs><clipPath id="hdm"><polygon points="128,36 220,128 128,220 36,128"/></clipPath></defs><g clip-path="url(#hdm)" fill="none" stroke="#fbfcf8" stroke-width="11" stroke-linecap="round"><path d="M30 128 C78 128, 92 84, 178 78"/><path d="M78 178 C144 172, 166 128, 226 128"/></g><polygon points="128,38 218,128 128,218 38,128" fill="none" stroke="#fbfcf8" stroke-width="13" stroke-linejoin="miter"/><line x1="128" y1="45" x2="128" y2="62" stroke="#d9f23d" stroke-width="7" stroke-linecap="round"/><g stroke="#d9f23d" stroke-width="7" stroke-linecap="round"><line x1="128" y1="95" x2="128" y2="108"/><line x1="128" y1="148" x2="128" y2="161"/><line x1="95" y1="128" x2="108" y2="128"/><line x1="148" y1="128" x2="161" y2="128"/></g><circle cx="128" cy="128" r="10.5" fill="#d9f23d"/></svg>
             <span>الربيع للمساحة</span>
         </div>
         <div class="header-actions">
+            <button id="outdoorBtn" class="hdr-btn" onclick="toggleOutdoor()" aria-label="وضع الشمس (تباين عالي)" aria-pressed="false" title="وضع الشمس"><i class="fas fa-sun"></i></button>
             <button class="hdr-btn" onclick="openContact()" aria-label="تواصل معنا"><i class="fas fa-headset"></i></button>
             <button id="authBtn" class="auth-btn" onclick="authClick()" hidden></button>
-            <button class="menu-toggle-btn" onclick="toggleMenu()" title="القائمة الرئيسية">
+            <button class="menu-toggle-btn" onclick="toggleMenu()" aria-label="القائمة الرئيسية" title="القائمة الرئيسية">
                 <i class="fas fa-bars"></i>
             </button>
         </div>
@@ -545,7 +677,7 @@
     <div id="sideDrawer" class="side-drawer">
         <div class="drawer-header">
             <span><i class="fas fa-list-ul"></i> القوائم الفرعية</span>
-            <button onclick="toggleMenu()"><i class="fas fa-times"></i></button>
+            <button onclick="toggleMenu()" aria-label="إغلاق القائمة"><i class="fas fa-times"></i></button>
         </div>
         <button class="drawer-nav-btn active" onclick="openTab('tab-home', this)"><i class="fas fa-home"></i> الرئيسية</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-roads', this)"><i class="fas fa-road"></i> الطرق والرامبات</button>
@@ -566,7 +698,7 @@
         <button class="drawer-nav-btn" onclick="openTab('tab-qa', this); renderQA()"><i class="fas fa-comments"></i> الأسئلة والإجابات</button>
         <button class="drawer-nav-btn" onclick="toggleMenu(); openContact()"><i class="fas fa-headset"></i> تواصل معنا (شكاوى ومقترحات)</button>
         <button id="admBtn" class="drawer-nav-btn" hidden onclick="openTab('tab-admin', this); admRender()"><i class="fas fa-shield-alt"></i> الإشراف والبلاغات</button>
-        <button class="drawer-nav-btn" onclick="window.open('legal.html', '_blank')"><i class="fas fa-file-contract"></i> الخصوصية والشروط</button>
+        <button class="drawer-nav-btn" onclick="window.open('legal.html', '_blank', 'noopener,noreferrer')"><i class="fas fa-file-contract"></i> الخصوصية والشروط</button>
         <button id="installBtn" class="drawer-nav-btn" onclick="installApp()" hidden><i class="fas fa-download"></i> تثبيت التطبيق</button>
     </div>
 
@@ -580,71 +712,71 @@
                     <p>أداتك الهندسية المتكاملة لحسابات الميدان، الميول، الشبكات، والميزانية بدقة متناهية.</p>
                     
                     <div class="quick-grid">
-                        <div class="quick-card" onclick="openTab('tab-videos', null); renderVideos()">
+                        <button type="button" class="quick-card" onclick="openTab('tab-videos', null); renderVideos()">
                             <i class="fas fa-play-circle"></i>
                             <h3>فيديوهات تعليمية</h3>
                             <span>شروحات الأجهزة والحسابات</span>
-                        </div>
-                        <div class="quick-card" onclick="openTabFromCard('tab-roads')">
+                        </button>
+                        <button type="button" class="quick-card" onclick="openTabFromCard('tab-roads')">
                             <i class="fas fa-road"></i>
                             <h3>الطرق والرامبات</h3>
                             <span>حساب الميول والمناسيب</span>
-                        </div>
-                        <div class="quick-card" onclick="openTabFromCard('tab-sewage')">
+                        </button>
+                        <button type="button" class="quick-card" onclick="openTabFromCard('tab-sewage')">
                             <i class="fas fa-water"></i>
                             <h3>الصرف الصحي</h3>
                             <span>Invert &amp; Crown ومناسيب الخنادق</span>
-                        </div>
-                        <div class="quick-card" onclick="openTabFromCard('tab-canal')">
+                        </button>
+                        <button type="button" class="quick-card" onclick="openTabFromCard('tab-canal')">
                             <i class="fas fa-stream"></i>
                             <h3>الترع والمصارف</h3>
                             <span>منسوب القاع والجمة وعرض القطاع</span>
-                        </div>
-                        <div class="quick-card" onclick="openTabFromCard('tab-levelbook')">
+                        </button>
+                        <button type="button" class="quick-card" onclick="openTabFromCard('tab-levelbook')">
                             <i class="fas fa-file-excel"></i>
                             <h3>ميزانية من ملف</h3>
                             <span>طولية وشبكية وعرضية مع الحفر والردم</span>
-                        </div>
-                        <div class="quick-card" onclick="openTabFromCard('tab-coords')">
+                        </button>
+                        <button type="button" class="quick-card" onclick="openTabFromCard('tab-coords')">
                             <i class="fas fa-location-crosshairs"></i>
                             <h3>إحداثياتي</h3>
                             <span>موقعك الحالي بالـ GPS و UTM</span>
-                        </div>
-                        <div class="quick-card" onclick="openTabFromCard('tab-convert')">
+                        </button>
+                        <button type="button" class="quick-card" onclick="openTabFromCard('tab-convert')">
 <i class="fas fa-right-left"></i>
 <h3>تحويل إحداثيات</h3>
 <span>درجات و UTM و ETM بالإدخال اليدوي</span>
-</div>
-<div class="quick-card" onclick="openTabFromCard('tab-traverse')">
+</button>
+<button type="button" class="quick-card" onclick="openTabFromCard('tab-traverse')">
 <i class="fas fa-draw-polygon"></i>
 <h3>تصحيح الترافرس</h3>
 <span>مغلق وموصل ومفتوح بأربع طرق</span>
-</div>
-<div class="quick-card" onclick="openTabFromCard('tab-files')">
+</button>
+<button type="button" class="quick-card" onclick="openTabFromCard('tab-files')">
 <i class="fas fa-file-export"></i>
 <h3>تحويل صيغ الملفات</h3>
 <span>Excel و CSV و TXT</span>
-</div>
-<div class="quick-card" onclick="openTabFromCard('tab-units')">
+</button>
+<button type="button" class="quick-card" onclick="openTabFromCard('tab-units')">
 <i class="fas fa-ruler"></i>
 <h3>تحويل المقاييس</h3>
 <span>متر وقدم وبوصة وميل</span>
-</div>
-<div class="quick-card" onclick="openTabFromCard('tab-earth')">
+</button>
+<button type="button" class="quick-card" onclick="openTabFromCard('tab-earth')">
 <i class="fas fa-mountain"></i>
 <h3>حصر الحفر والردم 3D</h3>
 <span>كميات ومجسم وخريطة</span>
-</div>
-<div class="quick-card" onclick="openTabFromCard('tab-notebook')">
+</button>
+<button type="button" class="quick-card" onclick="openTabFromCard('tab-notebook')">
                             <i class="fas fa-edit"></i>
                             <h3>ملاحظات</h3>
                             <span>كتابة حرة وتدوين ميداني + حاسبة</span>
-                        </div>
-                        <div class="quick-card" onclick="openTabFromCard('tab-formulas')">
+                        </button>
+                        <button type="button" class="quick-card" onclick="openTabFromCard('tab-formulas')">
                             <i class="fas fa-book-open"></i>
                             <h3>القوانين</h3>
                             <span>المراجع الهندسية</span>
-                        </div>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -791,7 +923,7 @@
                         <div class="action-box">
                             <h4><i class="fas fa-bookmark"></i> حفظ النقطة</h4>
                             <div class="form-grid" style="margin-bottom:0;">
-                                <div class="form-group"><label>اسم النقطة:</label><input type="text" id="ml_name" placeholder="مثلاً BM1"></div>
+                                <div class="form-group"><label>اسم النقطة:</label><input type="text" id="ml_name" placeholder="مثلاً BM1" maxlength="60"></div>
                                 <div class="form-group" style="justify-content:flex-end;"><button class="btn-calc btn-success" style="margin-top:0;" onclick="myLocSave()"><i class="fas fa-plus"></i> احفظ النقطة</button></div>
                             </div>
                         </div>
@@ -885,11 +1017,15 @@
       la = Math.atan2(Z + e2 * to.a / Math.sqrt(1 - e2 * Math.sin(la)**2) * Math.sin(la), r);
     return [la, Math.atan2(Y, X)];
   }
-  // يقبل 30.0225 أو 30 1 21.06
-  function angle(t) {
+  // يقبل 30.0225 أو 30 1 21.06 (وأرقام عربية) مع التحقق من الدقائق والثواني
+  function angle(raw) {
+    const t = normalizeDigits(raw).trim();
+    if (!t || /[^0-9.+\-°'"′″\sNnSsEeWw]/.test(t)) return NaN;
     const a = (t.match(/\d+(\.\d+)?/g) || []).map(Number);
     if (!a.length || a.length > 3) return NaN;
-    return (/^\s*-|[SWsw]/.test(t) ? -1 : 1) * (a[0] + (a[1] || 0) / 60 + (a[2] || 0) / 3600);
+    if (a.length >= 2 && a[1] >= 60) return NaN;
+    if (a.length === 3 && a[2] >= 60) return NaN;
+    return (/^-|[SWsw]/.test(t) ? -1 : 1) * (a[0] + (a[1] || 0) / 60 + (a[2] || 0) / 3600);
   }
   function dms(v) {
     const t = Math.round(Math.abs(v) * 360000);
@@ -925,7 +1061,26 @@
       if (p.egypt) { E += de; N += dn; }
       return `<div class="r">${SYS[k]}<b>E = ${E.toFixed(3)}</b><b>N = ${N.toFixed(3)}</b></div>`;
     }).join(''));
+    if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-convert');
   }
+
+  // إتاحة محرك الإسقاط الموحد لباقي الأقسام (بدل تكرار المعادلات)
+  window.GeoProj = {
+    SYS, P, W, H, forward, inverse, shift, dms,
+    toUTM(latDeg, lonDeg, zone) {
+      const z = zone || (Math.floor((lonDeg + 180) / 6) + 1);
+      const p = utm(z);
+      const [E, N] = forward(latDeg * R, lonDeg * R, p);
+      return { zone: z, E, N };
+    },
+    toLatLon(E, N, sysKey) {
+      const p = P[sysKey];
+      if (!p) return [NaN, NaN];
+      let [lat, lon] = inverse(E, N, p);
+      if (p.egypt) [lat, lon] = shift(lat, lon, H, W, [-130, 110, -13]);
+      return [lat / R, lon / R];
+    }
+  };
 
   const opts = Object.entries(SYS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   $('from').innerHTML = opts;
@@ -965,7 +1120,7 @@
                     </div>
                     <p class="ai-note" id="t_hint"></p>
                     <div class="form-grid">
-                        <div class="form-group full-width"><label>اسم النقطة:</label><input type="text" id="t_name"></div>
+                        <div class="form-group full-width"><label>اسم النقطة:</label><input type="text" id="t_name" maxlength="40"></div>
                         <div class="form-group"><label>Easting:</label><input type="number" id="t_e" step="any" inputmode="decimal"></div>
                         <div class="form-group"><label>Northing:</label><input type="number" id="t_n" step="any" inputmode="decimal"></div>
                     </div>
@@ -989,8 +1144,8 @@
         function addTravPoint() {
             const e = parseFloat(document.getElementById('t_e').value);
             const n = parseFloat(document.getElementById('t_n').value);
-            if (isNaN(e) || isNaN(n)) return alert("أدخل إحداثيات صحيحة.");
-            const name = (document.getElementById('t_name').value.trim() || 'P' + (travPoints.length + 1)).replace(/[<>&]/g, '');
+            if (!Number.isFinite(e) || !Number.isFinite(n)) return uiAlert("أدخل إحداثيات صحيحة.");
+            const name = (document.getElementById('t_name').value.trim() || 'P' + (travPoints.length + 1)).slice(0, 40);
             travPoints.push({ name, e, n });
             ['t_name', 't_e', 't_n'].forEach(id => document.getElementById(id).value = '');
             renderTravList();
@@ -1000,7 +1155,7 @@
 
         function renderTravList() {
             document.getElementById('t_result').innerHTML = '';
-            const rows = travPoints.map(p => `<tr><td>${p.name}</td><td>${p.e.toFixed(3)}</td><td>${p.n.toFixed(3)}</td></tr>`).join('');
+            const rows = travPoints.map(p => `<tr><td>${esc(p.name)}</td><td>${p.e.toFixed(3)}</td><td>${p.n.toFixed(3)}</td></tr>`).join('');
             document.getElementById('t_list').innerHTML = rows ? `<table><tr><th>النقطة</th><th>East</th><th>North</th></tr>${rows}</table>` : '';
         }
 
@@ -1088,17 +1243,17 @@
             const type = document.getElementById('t_type').value;
             const sel = document.getElementById('t_method');
             const min = type === 'closed' ? 3 : 2;
-            if (travPoints.length < min) return alert('أضف ' + min + ' نقاط على الأقل.');
+            if (travPoints.length < min) return uiAlert('أضف ' + min + ' نقاط على الأقل.');
             const ce = parseFloat(document.getElementById('t_ce').value);
             const cn = parseFloat(document.getElementById('t_cn').value);
-            if (type !== 'open' && isNaN(ce) !== isNaN(cn)) return alert("أدخل الشرق والشمال معاً.");
-            if (type === 'link' && isNaN(ce)) return alert("أدخل الإحداثيات المعلومة لنقطة النهاية.");
-            const r = solveTraverse(travPoints, type, isNaN(ce) ? null : { e: ce, n: cn }, sel.value);
-            if (r.problem) return alert(r.problem);
-            const coords = r.pts.map(p => `<tr><td>${p.name}</td><td>${p.e.toFixed(3)}</td><td>${p.n.toFixed(3)}</td></tr>`).join('');
-            const sides = r.sides.map(x => `<tr><td>${x.from} - ${x.to}</td><td>${x.d.toFixed(3)}</td><td dir="ltr">${travDMS(x.az)}</td></tr>`).join('');
+            if (type !== 'open' && Number.isFinite(ce) !== Number.isFinite(cn)) return uiAlert("أدخل الشرق والشمال معاً.");
+            if (type === 'link' && !Number.isFinite(ce)) return uiAlert("أدخل الإحداثيات المعلومة لنقطة النهاية.");
+            const r = solveTraverse(travPoints, type, Number.isFinite(ce) ? { e: ce, n: cn } : null, sel.value);
+            if (r.problem) return uiAlert(r.problem);
+            const coords = r.pts.map(p => `<tr><td>${esc(p.name)}</td><td>${p.e.toFixed(3)}</td><td>${p.n.toFixed(3)}</td></tr>`).join('');
+            const sides = r.sides.map(x => `<tr><td>${esc(x.from)} - ${esc(x.to)}</td><td>${x.d.toFixed(3)}</td><td dir="ltr">${travDMS(x.az)}</td></tr>`).join('');
             const err = r.error
-                ? `<p>الطريقة: ${sel.options[sel.selectedIndex].text}<br>خطأ الشرق: ${r.error.fe.toFixed(3)} م | خطأ الشمال: ${r.error.fn.toFixed(3)} م<br>خطأ القفل: ${r.error.f.toFixed(3)} م | الدقة: ${r.error.ratio ? '1 : ' + r.error.ratio : 'بدون خطأ'}</p>`
+                ? `<p>الطريقة: ${esc(sel.options[sel.selectedIndex].text)}<br>خطأ الشرق: ${r.error.fe.toFixed(3)} م | خطأ الشمال: ${r.error.fn.toFixed(3)} م<br>خطأ القفل: ${r.error.f.toFixed(3)} م | الدقة: ${r.error.ratio ? '1 : ' + r.error.ratio : 'بدون خطأ'}</p>`
                 : '<p>بدون تصحيح.</p>';
             const area = r.area === null ? '' : `<tr><td>المساحة (م²)</td><td colspan="2">${r.area.toFixed(3)}</td></tr>`;
             document.getElementById('t_result').innerHTML = `<div id="printTravArea" style="overflow-x:auto;">${err}
@@ -1109,6 +1264,7 @@
                     <button class="btn-calc btn-success" style="flex:1;" onclick="exportTableToCSV('exportTravTable', 'الترافرس')"><i class="fas fa-file-excel"></i> تصدير Excel</button>
                     <button class="btn-calc btn-pdf" style="flex:1;" onclick="exportElementToPDF('printTravArea', 'تقرير_الترافرس')"><i class="fas fa-file-pdf"></i> تحميل PDF</button>
                 </div>`;
+            if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-traverse');
         }
 </script>
 </div>
@@ -1141,16 +1297,12 @@ async function fcLoad(input) {
     fcBook = null;
     document.getElementById('fc_sheet').innerHTML = box.innerHTML = '';
     if (!f) return;
+    if (f.size > MAX_FILE_BYTES) { box.textContent = 'الملف كبير جداً (أقصى حجم 25 ميجا).'; input.value = ''; return; }
     box.textContent = 'جاري قراءة الملف...';
     try {
         await lbLoadXLSX();
-        const buf = await f.arrayBuffer();
         if (/\.(csv|txt)$/i.test(f.name)) {
-            let text;
-            const head = new Uint8Array(buf.slice(0, 2));
-            if (head[0] === 255 && head[1] === 254) text = new TextDecoder('utf-16le').decode(buf);
-            else try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
-            catch (e) { text = new TextDecoder('windows-1256').decode(buf); }
+            const text = await readTextSmart(f);
             const first = text.split('\n')[0];
             const sep = ['\t', ';', ','].find(c => first.includes(c));
             const rows = text.replace(/\r/g, '').split('\n').filter(l => l.trim());
@@ -1158,6 +1310,7 @@ async function fcLoad(input) {
             fcBook = sep ? XLSX.read(text, { type: 'string', raw: true, FS: sep })
                 : { SheetNames: ['Sheet1'], Sheets: { Sheet1: XLSX.utils.aoa_to_sheet(rows.map(l => l.trim().split(/\s+/))) } };
         } else {
+            const buf = await f.arrayBuffer();
             fcBook = XLSX.read(buf, { type: 'array', cellNF: true });
         }
         fcName = f.name.replace(/\.[^.]+$/, '');
@@ -1213,7 +1366,7 @@ function fcConvert() {
         const clean = v => {
             if (type === 'space') return v.trim().replace(/\s+/g, '_') || '-';
             if (type === 'tab') return v.replace(/[\t\r\n]+/g, ' ');
-            return v.includes(sep) || /["\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+            return csvCell(v);
         };
         const text = fcRows().map(r => r.map(clean).join(sep)).join('\r\n');
         // علامة BOM بتتضاف بس لو فيه عربي، علشان أجهزة المساحة
@@ -1221,11 +1374,7 @@ function fcConvert() {
         ext = type === 'tab' || type === 'space' ? 'txt' : 'csv';
         blob = new Blob([bom + text], { type: 'text/plain;charset=utf-8' });
     }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = fcName + '.' + ext;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    downloadBlob(blob, fcName + '.' + ext);
 }
 </script>
 </div>
@@ -1309,6 +1458,7 @@ function ucSwap() {
 <div class="form-group" data-m="grid"><label>عدد النقاط في الصف (لو المناسيب عمود واحد):</label><input type="number" id="ew_cols" inputmode="numeric"></div>
 <div class="form-group" data-m="area"><label>المساحة الكلية (م²):</label><input type="number" id="ew_area" step="any" inputmode="decimal"></div>
 <div class="form-group" data-m="xyz"><label>أقصى طول لضلع المثلث (م) [اختياري]:</label><input type="number" id="ew_max" step="any" inputmode="decimal"></div>
+<div class="form-group full-width" data-m="xyz"><label class="ew-check"><input type="checkbox" id="ew_has_design"> العمود الرابع بعد المنسوب = منسوب تصميم لكل نقطة (بدل كود النقطة)</label></div>
 <div class="form-group"><label>تكبير الارتفاع في المجسم:</label><select id="ew_exag"><option value="1">×1 (حقيقي)</option><option value="3" selected>×3</option><option value="10">×10</option></select></div>
 </div>
 <p class="ai-note">المناسيب الشبكية: كل سطر صف من الشبكة. "أقصى طول لضلع المثلث" بيمنع التوصيل بين النقاط البعيدة برا حدود الموقع.</p>
@@ -1324,7 +1474,7 @@ function ewLoad(src) {
     ewLoad.done = ewLoad.done || {};
     return ewLoad.done[src] || (ewLoad.done[src] = new Promise((ok, fail) => {
         const t = document.createElement('script');
-        t.src = src; t.onload = ok;
+        t.src = src; t.crossOrigin = 'anonymous'; t.onload = ok;
         t.onerror = () => { delete ewLoad.done[src]; t.remove(); fail(); };
         document.head.appendChild(t);
     }));
@@ -1333,8 +1483,9 @@ function ewLoad(src) {
 async function ewFile(input) {
     const f = input.files[0];
     if (!f) return;
+    if (f.size > MAX_FILE_BYTES) { input.value = ''; return uiAlert('الملف كبير جداً (أقصى حجم 25 ميجا).'); }
     try {
-        if (/\.(csv|txt)$/i.test(f.name)) document.getElementById('ew_pts').value = await f.text();
+        if (/\.(csv|txt)$/i.test(f.name)) document.getElementById('ew_pts').value = await readTextSmart(f);
         else {
             await lbLoadXLSX();
             const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
@@ -1370,23 +1521,27 @@ function ewGuess(rows) {
     return 'local';
 }
 
-function ewParse(text, design, sys) {
+function ewParse(text, design, sys, useColDesign) {
     const rows = ewTokens(text), pts = [], seen = new Set();
-    let skipped = 0, noZ = 0;
+    let skipped = 0, noZ = 0, col4Ignored = 0;
+    const hasGlobal = Number.isFinite(design);
     rows.forEach(t => {
         const v = t.map(ewNum);
         let k;
         if (sys === 'geo') k = v.findIndex((x, i) => x > 21 && x < 33 && v[i+1] > 24 && v[i+1] < 38);
         else if (sys === 'local') k = t.length >= 4 ? 1 : 0;
-        else k = v.findIndex((x, i) => x >= 1e4 && v[i+1] >= 1e4);
+        else k = v.findIndex((x, i) => i >= 1 && x >= 1e4 && v[i+1] >= 1e4);
+        if (sys !== 'geo' && sys !== 'local' && k < 0) k = v.findIndex((x, i) => x >= 1e4 && v[i+1] >= 1e4);
         const x = v[k], y = v[k+1], z = v[k+2];
-        const h = Number.isFinite(v[k+3]) ? v[k+3] : design;
+        const hasCol4 = Number.isFinite(v[k+3]);
+        const h = (useColDesign || !hasGlobal) && hasCol4 ? v[k+3] : design;
+        if (hasGlobal && !useColDesign && hasCol4) col4Ignored++;
         if (k < 0 || !Number.isFinite(x) || !Number.isFinite(y)) { skipped++; return; }
         if (!Number.isFinite(z)) { noZ++; return; }
         const key = x + ' ' + y;
         if (!Number.isFinite(h) || seen.has(key)) { skipped++; return; }
         seen.add(key);
-        pts.push({ name: (k ? t[0] : String(pts.length + 1)).replace(/[<>&]/g, ''), e: x, n: y, z, d: z - h });
+        pts.push({ name: k ? String(t[0]) : String(pts.length + 1), e: x, n: y, z, d: z - h });
     });
     // الدرجات بتتحول لأمتار علشان المساحة والحجم
     if (sys === 'geo' && pts.length) {
@@ -1397,7 +1552,7 @@ function ewParse(text, design, sys) {
         pts.geo = { lat0, lon0, mx, my };
         pts.forEach(p => { p.ll = [p.e, p.n]; p.e = (p.ll[1] - lon0) * mx; p.n = (p.ll[0] - lat0) * my; });
     }
-    return { pts, skipped, noZ };
+    return { pts, skipped, noZ, col4Ignored };
 }
 
 // مناسيب شبكية: بنولد الإحداثيات من المسافات
@@ -1425,30 +1580,9 @@ function ewGrid(text, design, dx, dy, cols) {
     return { pts, tris };
 }
 
-// تحويل إلى WGS84 للخريطة
+// تحويل إلى WGS84 للخريطة عبر المحرك الموحد GeoProj
 function ewLatLon(x, y, sys) {
-    const etm = EW_ETM[sys];
-    const a = etm ? 6378200 : 6378137, fl = etm ? 1/298.3 : 1/298.257223563, e2 = fl * (2 - fl);
-    const k = etm ? 1 : 0.9996, ep = e2 / (1 - e2), r0 = Math.PI / 180;
-    const lon0 = etm ? etm[0] : sys.slice(1) * 6 - 183;
-    const M = p => a * ((1 - e2/4 - 3*e2*e2/64) * p - (3*e2/8 + 3*e2*e2/32) * Math.sin(2*p) + 15*e2*e2/256 * Math.sin(4*p));
-    const mu = ((y - (etm ? etm[2] : 0)) / k + (etm ? M(30 * r0) : 0)) / (a * (1 - e2/4 - 3*e2*e2/64));
-    const e1 = (1 - Math.sqrt(1-e2)) / (1 + Math.sqrt(1-e2));
-    const f = mu + (3*e1/2 - 27*e1**3/32) * Math.sin(2*mu) + (21*e1*e1/16) * Math.sin(4*mu) + (151*e1**3/96) * Math.sin(6*mu);
-    const C = ep * Math.cos(f)**2, T = Math.tan(f)**2, q = 1 - e2 * Math.sin(f)**2;
-    const v = a / Math.sqrt(q), r = a * (1-e2) / q**1.5, D = (x - (etm ? etm[1] : 500000)) / (v * k);
-    let lat = f - (v * Math.tan(f) / r) * (D*D/2 - (5 + 3*T + 10*C - 4*C*C - 9*ep) * D**4/24 + (61 + 90*T + 298*C + 45*T*T - 252*ep - 3*C*C) * D**6/720);
-    let lon = lon0 * r0 + (D - (1 + 2*T + C) * D**3/6 + (5 - 2*C + 28*T - 3*C*C + 8*ep + 24*T*T) * D**5/120) / Math.cos(f);
-    if (etm) {
-        const N = a / Math.sqrt(1 - e2 * Math.sin(lat)**2);
-        const X = N * Math.cos(lat) * Math.cos(lon) - 130, Y = N * Math.cos(lat) * Math.sin(lon) + 110;
-        const Z = N * (1 - e2) * Math.sin(lat) - 13, h = Math.hypot(X, Y);
-        const A = 6378137, F = 1/298.257223563, E = F * (2 - F);
-        lat = Math.atan2(Z, h * (1 - E));
-        for (let i = 0; i < 6; i++) lat = Math.atan2(Z + E * A / Math.sqrt(1 - E * Math.sin(lat)**2) * Math.sin(lat), h);
-        lon = Math.atan2(Y, X);
-    }
-    return [lat / r0, lon / r0];
+    return window.GeoProj ? window.GeoProj.toLatLon(x, y, sys) : [NaN, NaN];
 }
 
 let ewSurface = null, ewReport = null;
@@ -1556,19 +1690,16 @@ async function ewDownload() {
         if (points.length) sheet('النقاط', [['النقطة', 'شرق', 'شمال', 'أرض', 'تصميم'], ...points]);
         blob = new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]);
     } else if (type === 'pnezd') {
+        if (!points.length) return uiAlert('مفيش نقاط بإحداثيات.');
         name = 'points_PNEZD.csv';
-        blob = new Blob([points.map(p => [p[0], p[2], p[1], p[3]].join(',')).join('\r\n')], { type: 'text/csv' });
-        if (!points.length) return alert('مفيش نقاط بإحداثيات.');
+        blob = new Blob([points.map(p => [p[0], p[2], p[1], p[3]].map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     } else {
         const sep = type === 'csv' ? ',' : '\t';
         const rows = [...r.summary, [], ...r.detail];
-        blob = new Blob(['\ufeff' + rows.map(x => x.join(sep)).join('\r\n')], { type: 'text/plain;charset=utf-8' });
+        const fmt = type === 'csv' ? csvCell : v => String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ');
+        blob = new Blob(['\ufeff' + rows.map(x => x.map(fmt).join(sep)).join('\r\n')], { type: 'text/plain;charset=utf-8' });
     }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    downloadBlob(blob, name);
 }
 
 // المثلثات والنقاط بإحداثياتها الحقيقية
@@ -1581,21 +1712,30 @@ function ewDXF() {
     });
     pts.forEach(p => { out.push(0, 'POINT', 8, 'EG_POINTS'); vertex(p, 0); });
     out.push(0, 'ENDSEC', 0, 'EOF');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([out.join('\r\n')], { type: 'application/dxf' }));
-    a.download = 'surface.dxf';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    downloadBlob(new Blob([out.join('\r\n')], { type: 'application/dxf' }), 'surface.dxf');
 }
 
 async function ewRun() {
     const get = id => document.getElementById(id).value;
     const box = document.getElementById('ew_result'), mode = get('ew_mode'), text = get('ew_pts');
     const design = parseFloat(get('ew_design'));
-    // ملفات PNEZD: بنبدل الشمال مع الشرق قبل القراءة
+    // ملفات PNEZD: نبدل الشمال مع الشرق بدقة بدون لمس رقم النقطة (حتى لو رقم النقطة ≥ 1000)
     const xyzText = get('ew_order') === 'ne' ? ewTokens(text).map(t => {
-        const k = t.findIndex((v, i) => Math.abs(v) >= 1000 && Math.abs(t[i+1]) >= 1000);
-        if (k >= 0) [t[k], t[k+1]] = [t[k+1], t[k]];
+        const nums = t.map(ewNum);
+        const sysChoice = get('ew_sys');
+        let k = -1;
+        if (sysChoice === 'geo') {
+            k = nums.findIndex((x, i) => Number.isFinite(x) && Number.isFinite(nums[i+1]) && x >= -180 && x <= 180 && nums[i+1] >= -90 && nums[i+1] <= 90 && (i >= 1 || t.length === 3));
+        } else if (t.length >= 4 && Number.isFinite(nums[1]) && Number.isFinite(nums[2]) && Number.isFinite(nums[3])) {
+            // P N E Z [D] -> استبعد العمود الأول (رقم النقطة) دائماً
+            k = 1;
+        } else if (t.length === 3 && Number.isFinite(nums[0]) && Number.isFinite(nums[1]) && Number.isFinite(nums[2])) {
+            // N E Z بدون رقم نقطة
+            k = 0;
+        } else {
+            k = nums.findIndex((x, i) => i >= 1 && Math.abs(x) >= 1e4 && Math.abs(nums[i+1]) >= 1e4);
+        }
+        if (k >= 0 && k + 1 < t.length) [t[k], t[k+1]] = [t[k+1], t[k]];
         return t.join(' ');
     }).join('\n') : text;
     let pts = [], tris = [], notes = [], sys = 'local', cut = 0, fill = 0, area = 0;
@@ -1608,12 +1748,14 @@ async function ewRun() {
         sys = get('ew_sys');
         const auto = sys === 'auto';
         if (auto) sys = ewGuess(ewTokens(xyzText));
-        const res = ewParse(xyzText, design, sys);
+        const useColDesign = !!document.getElementById('ew_has_design')?.checked;
+        const res = ewParse(xyzText, design, sys, useColDesign);
         pts = res.pts;
-        if (pts.length < 3) return alert(res.noZ >= 3
+        if (pts.length < 3) return uiAlert(res.noZ >= 3
             ? 'الملف فيه إحداثيات بس مفيهوش مناسيب. ضيف عمود رابع فيه منسوب الأرض لكل نقطة.'
             : !Number.isFinite(design) ? 'اكتب منسوب التصميم.' : 'محتاج 3 نقاط صحيحة على الأقل (شرق وشمال ومنسوب).');
         if (res.skipped + res.noZ) notes.push((res.skipped + res.noZ) + ' سطر متحسبش (عنوان أو بيانات ناقصة أو نقطة مكررة).');
+        if (res.col4Ignored) notes.push('تم استخدام منسوب التصميم العام وتجاهل العمود بعد المنسوب في ' + res.col4Ignored + ' نقطة. لو كان العمود ده هو منسوب تصميم فعّله من «إعدادات إضافية».');
         if (auto && sys !== 'local') notes.push('النظام اتحدد تلقائي: ' + { u36: 'UTM 36N', red: 'ETM الأحمر', geo: 'خط عرض وطول' }[sys] + '. لو غلط اختاره من القائمة واحسب تاني.');
         try { await ewLoad('https://cdn.jsdelivr.net/npm/delaunator@5.0.1/delaunator.min.js'); }
         catch (e) { return alert('محتاج إنترنت للحساب.'); }
@@ -1668,6 +1810,7 @@ async function ewRun() {
         <button class="btn-calc btn-success" onclick="ewDownload()">تنزيل</button>
         ${mode === 'area' ? '' : '<button class="btn-calc btn-ghost" onclick="ewDXF()">ملف DXF للمراجعة على Civil 3D</button>'}`;
     ewSurface = { pts, tris };
+    if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-earth');
 
     if (mode === 'area') return;
     if (mode === 'xyz' && sys !== 'local') ewDrawMap(pts, tris, sys);
@@ -1688,7 +1831,7 @@ function ewPrism(area, d) {
             fill = a > 0 ? -other : -part;
         }
     }
-    return { cut, fill };
+    return { cut: cut || 0, fill: fill || 0 };
 }
 
 // الجزء من المثلث اللي فيه حفر (sign = 1) أو ردم (sign = -1)
@@ -1731,19 +1874,22 @@ async function ewDrawMap(pts, tris, sys) {
         });
     });
     pts.forEach(p => L.circleMarker(ll(p), { radius: 3, color: '#ffeb3b' })
-        .bindPopup(`${p.name}<br>Z = ${p.z.toFixed(3)}<br>${p.d > 0 ? 'حفر' : 'ردم'} ${Math.abs(p.d).toFixed(3)}`).addTo(ewMap));
+        .bindPopup(`${esc(p.name)}<br>Z = ${p.z.toFixed(3)}<br>${p.d > 0 ? 'حفر' : 'ردم'} ${Math.abs(p.d).toFixed(3)}`).addTo(ewMap));
 }
 
 async function ewDraw3D(pts, tris) {
     const el = document.getElementById('ew_3d');
     try { await ewLoad('https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js'); }
     catch (e) { el.textContent = 'تعذر تحميل المجسم.'; return; }
-    const e0 = Math.min(...pts.map(p => p.e)), n0 = Math.min(...pts.map(p => p.n));
+    const [e0] = arrMinMax(pts.map(p => p.e)), [n0] = arrMinMax(pts.map(p => p.n));
     const x = pts.map(p => p.e - e0), y = pts.map(p => p.n - n0), z = pts.map(p => p.z);
     const design = pts.map(p => p.z - p.d);
-    const span = Math.max(...x, ...y) || 1;
-    const rz = Math.max(...z, ...design) - Math.min(...z, ...design);
-    const lim = Math.max(...pts.map(p => Math.abs(p.d))) || 1;
+    const [, maxX] = arrMinMax(x), [, maxY] = arrMinMax(y);
+    const [minZ, maxZ] = arrMinMax(z), [minD, maxD] = arrMinMax(design);
+    const [, limAbs] = arrMinMax(pts.map(p => Math.abs(p.d)));
+    const span = Math.max(maxX, maxY) || 1;
+    const rz = Math.max(maxZ, maxD) - Math.min(minZ, minD);
+    const lim = limAbs || 1;
     const mesh = { type: 'mesh3d', x, y, i: tris.map(a => a[0]), j: tris.map(a => a[1]), k: tris.map(a => a[2]) };
     Plotly.newPlot(el, [
         { ...mesh, z, intensity: pts.map(p => p.d), cmin: -lim, cmax: lim, colorscale: [[0, '#1e88e5'], [0.5, '#eeeeee'], [1, '#e53935']], name: 'الأرض الطبيعية' },
@@ -1751,8 +1897,8 @@ async function ewDraw3D(pts, tris) {
     ], {
         margin: { l: 0, r: 0, t: 0, b: 0 },
         scene: { aspectmode: 'manual', aspectratio: {
-            x: Math.max(...x) / span || 0.1, y: Math.max(...y) / span || 0.1,
-            z: Math.max(rz * document.getElementById('ew_exag').value / span, 0.05) } }
+            x: maxX / span || 0.1, y: maxY / span || 0.1,
+            z: Math.max(rz * (+document.getElementById('ew_exag').value || 1) / span, 0.05) } }
     }, { responsive: true });
 }
 </script>
@@ -1765,7 +1911,8 @@ async function ewDraw3D(pts, tris) {
                     <p style="color: #64748b; font-weight: 600; font-size: 0.88rem;">اكتب كل ما تحتاجه بحرية تامة كأنك تكتب على ورقة أو أجندة، ويتم حفظ ملاحظاتك تلقائياً:</p>
                     
                     <div class="form-group" style="margin-top: 15px;">
-                        <textarea id="freeNotesArea" rows="8" placeholder="اكتب ملاحظاتك، أرقام الروبيرات، أو أي تعليمات هنا..." style="resize: vertical; font-size: 0.95rem; padding: 15px; line-height: 1.6; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'Cairo', sans-serif;"></textarea>
+                        <textarea id="freeNotesArea" rows="8" maxlength="100000" oninput="scheduleNotesSave()" placeholder="اكتب ملاحظاتك، أرقام الروبيرات، أو أي تعليمات هنا..." style="resize: vertical; font-size: 0.95rem; padding: 15px; line-height: 1.6; border-radius: 10px; border: 1px solid #cbd5e1; font-family: 'IBM Plex Sans Arabic', sans-serif;"></textarea>
+                        <div id="freeNotesStatus" class="notes-status"></div>
                     </div>
                     <button class="btn-calc btn-success" onclick="saveFreeNotes()"><i class="fas fa-save"></i> حفظ الملاحظات</button>
 
@@ -1774,7 +1921,7 @@ async function ewDraw3D(pts, tris) {
                         <div class="form-grid" style="margin-bottom: 10px;">
                             <div class="form-group full-width">
                                 <label>اكتب العملية الحسابية:</label>
-                                <input type="text" id="quickCalcInput" placeholder="أدخل العملية هنا..." style="direction: ltr; text-align: left; font-size: 1rem;">
+                                <input type="text" id="quickCalcInput" placeholder="مثال: (100.5 + 1.45) - 2.18" style="direction: ltr; text-align: left; font-size: 1rem;" onkeydown="if (event.key === 'Enter') runQuickCalc()">
                             </div>
                         </div>
                         <button class="btn-calc" style="background: var(--secondary);" onclick="runQuickCalc()"><i class="fas fa-equals"></i> احسب النتيجة</button>
@@ -1884,7 +2031,7 @@ async function ewDraw3D(pts, tris) {
                         <div class="cbody">
                             <textarea id="qaText" rows="2" maxlength="1000" placeholder="اسأل سؤالك المساحي..." oninput="qaCount()"></textarea>
                             <div class="cfoot">
-                                <input id="qaName" placeholder="اسمك (اختياري)" hidden>
+                                <input id="qaName" placeholder="اسمك (اختياري)" maxlength="60" hidden>
                                 <span class="cnt" id="qaCnt">0/1000</span>
                                 <button id="qaAsk" class="btn-calc" onclick="askQ()"><i class="fas fa-paper-plane"></i> نشر</button>
                             </div>
@@ -1938,7 +2085,7 @@ async function ewDraw3D(pts, tris) {
                         <div class="chat-in">
                             <input type="file" id="fileUpload" onchange="pickAiFile(this)" hidden>
                             <button class="rbtn attach" onclick="document.getElementById('fileUpload').click()" aria-label="إرفاق لوحة"><i class="fas fa-paperclip"></i></button>
-                            <textarea id="aiInput" rows="1" placeholder="اكتب سؤالك..." oninput="aiGrow(this)"></textarea>
+                            <textarea id="aiInput" rows="1" placeholder="اكتب سؤالك..." enterkeyhint="send" oninput="aiGrow(this)" onkeydown="if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); sendAi(); }"></textarea>
                             <button class="rbtn send" onclick="sendAi()" aria-label="إرسال"><i class="fas fa-paper-plane"></i></button>
                         </div>
                     </div>
@@ -1967,28 +2114,162 @@ async function ewDraw3D(pts, tris) {
             overlay.classList.toggle('active');
         }
 
-        function openTab(tabId, btn) {
-            if (!document.getElementById(tabId)) { alert('القسم ده اتشال من التطبيق.'); return; }
+        function findDrawerBtn(tabId) {
+            return Array.from(document.querySelectorAll('.drawer-nav-btn')).find(b => (b.getAttribute('onclick') || '').includes("'" + tabId + "'")) || null;
+        }
+        const _tabStack = ['tab-home'];
+        let _activeTab = 'tab-home';
+        let _lastBackAt = 0;
+        let _allowExit = false;
+        let _guardArmed = false;
+
+        function closeTopOverlay() {
+            const checks = [
+                ['rpSheet', () => { const e = document.getElementById('rpSheet'); if (e && !e.hidden) { rpClose(); return true; } }],
+                ['vdAddSheet', () => { const e = document.getElementById('vdAddSheet'); if (e && !e.hidden) { vdAddClose(); return true; } }],
+                ['vdCmtSheet', () => { const e = document.getElementById('vdCmtSheet'); if (e && !e.hidden) { vdCmtClose(); return true; } }],
+                ['contactSheet', () => { const e = document.getElementById('contactSheet'); if (e && !e.hidden) { closeContact(); return true; } }],
+                ['authGate', () => { const e = document.getElementById('authGate'); if (e && !e.hidden) { hideGate(); return true; } }],
+                ['vdViewer', () => { const e = document.getElementById('vdViewer'); if (e && !e.hidden) { vdClose(); return true; } }],
+                ['sideDrawer', () => { const e = document.getElementById('sideDrawer'); if (e && e.classList.contains('open')) { toggleMenu(); return true; } }]
+            ];
+            for (const [, fn] of checks) {
+                try { if (fn()) return true; } catch (e) {}
+            }
+            return false;
+        }
+
+        function armBackGuard(force) {
+            try {
+                if (_allowExit) return;
+                if (!force && history.state && history.state.rabiaGuard) return;
+                history.pushState({ rabiaGuard: true, tab: _activeTab }, '', location.pathname + (location.search || '') + '#' + _activeTab);
+                _guardArmed = true;
+            } catch (e) {}
+        }
+
+        function handleAppBack(fromNativeEvent) {
+            if (_allowExit) return false;
+            // ١) اقفل أي نافذة أو قائمة أو شاشة فيديو مفتوحة الأول
+            if (closeTopOverlay()) {
+                _lastBackAt = 0;
+                if (!fromNativeEvent) armBackGuard(true);
+                return true;
+            }
+            // ٢) ارجع للتبويب السابق في السجل
+            if (_tabStack.length > 1) {
+                _lastBackAt = 0;
+                _tabStack.pop();
+                const prev = _tabStack[_tabStack.length - 1] || 'tab-home';
+                openTab(prev, null, true);
+                if (!fromNativeEvent) armBackGuard(true);
+                return true;
+            }
+            // ٣) لو مش في الرئيسية ارجع للرئيسية
+            if (_activeTab !== 'tab-home') {
+                _lastBackAt = 0;
+                _tabStack.length = 0;
+                _tabStack.push('tab-home');
+                openTab('tab-home', null, true);
+                if (!fromNativeEvent) armBackGuard(true);
+                return true;
+            }
+            // ٤) في الرئيسية: ضغطتين للخروج من التطبيق
+            const now = Date.now();
+            if (now - _lastBackAt < 2200) {
+                _allowExit = true;
+                try {
+                    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && window.Capacitor.Plugins.App.exitApp) {
+                        window.Capacitor.Plugins.App.exitApp();
+                        return true;
+                    }
+                    if (navigator.app && navigator.app.exitApp) {
+                        navigator.app.exitApp();
+                        return true;
+                    }
+                } catch (e) {}
+                if (!fromNativeEvent) {
+                    try { history.back(); } catch (e) {}
+                }
+                return false;
+            }
+            _lastBackAt = now;
+            if (typeof appToast === 'function') appToast('اضغط رجوع مرة أخرى للخروج من التطبيق');
+            if (!fromNativeEvent) armBackGuard(true);
+            return true;
+        }
+
+        function openTab(tabId, btn, fromBack) {
+            const target = document.getElementById(tabId);
+            if (!target || !target.classList.contains('section')) { uiAlert('القسم ده مش متاح حالياً.'); return; }
             document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.drawer-nav-btn').forEach(el => el.classList.remove('active'));
-            
-            document.getElementById(tabId).classList.add('active');
+
+            target.classList.add('active');
+            _activeTab = tabId;
+            _lastBackAt = 0;
             if (typeof navMark === 'function') navMark(tabId);
-            if(btn) btn.classList.add('active');
-            
+            const activeBtn = btn || findDrawerBtn(tabId);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            const mc = document.querySelector('.main-content');
+            if (mc) mc.scrollTop = 0;
+
             const drawer = document.getElementById('sideDrawer');
             const overlay = document.getElementById('overlay');
             if (drawer.classList.contains('open')) {
                 drawer.classList.remove('open');
                 overlay.classList.remove('active');
             }
+            if (!fromBack) {
+                if (_tabStack[_tabStack.length - 1] !== tabId) {
+                    _tabStack.push(tabId);
+                    if (_tabStack.length > 40) _tabStack.shift();
+                }
+                try {
+                    history.replaceState({ rabiaGuard: true, tab: tabId }, '', location.pathname + (location.search || '') + '#' + tabId);
+                } catch (e) {}
+                armBackGuard(false);
+            } else {
+                try {
+                    history.replaceState({ rabiaGuard: true, tab: tabId }, '', location.pathname + (location.search || '') + '#' + tabId);
+                } catch (e) {}
+            }
         }
 
+        // تهيئة حارس زر الرجوع للـ APK والمتصفح
+        try {
+            const initTab = location.hash.slice(1);
+            if (initTab && initTab !== 'tab-home' && document.getElementById(initTab)?.classList.contains('section')) {
+                _activeTab = initTab;
+                _tabStack.push(initTab);
+            }
+            history.replaceState({ rabiaSentinel: true }, '', location.pathname + (location.search || '') + '#' + _activeTab);
+            armBackGuard(true);
+        } catch (e) {}
+        // إعادة التفعيل بعد أول لمسة لتجاوز تقييد المتصفحات الحديثة للتاريخ بدون تفاعل
+        document.addEventListener('pointerdown', () => { if (!_guardArmed) armBackGuard(true); }, { passive: true, once: true });
+
+        window.addEventListener('popstate', ev => {
+            if (_allowExit) return;
+            handleAppBack(false);
+        });
+        window.addEventListener('hashchange', () => {
+            const id = location.hash.slice(1);
+            if (id && id !== _activeTab && document.getElementById(id)?.classList.contains('section')) openTab(id, null, true);
+        });
+        // دعم أغلفة Cordova / Capacitor
+        document.addEventListener('backbutton', ev => {
+            const consumed = handleAppBack(true);
+            if (consumed && ev && ev.preventDefault) ev.preventDefault();
+        }, false);
+
         function openTabFromCard(tabId) {
-            openTab(tabId, document.querySelector('.drawer-nav-btn[onclick*="\'' + tabId + '\'"]'));
+            openTab(tabId, findDrawerBtn(tabId));
         }
 
         function exactNum(num) {
+            if (!Number.isFinite(num)) return '—';
             let cleanNum = parseFloat(num.toFixed(6));
             let str = cleanNum.toString();
             if (!str.includes('.')) return str + '.000';
@@ -2009,60 +2290,60 @@ async function ewDraw3D(pts, tris) {
             for (let i = 0; i < rows.length; i++) {
                 let row = [], cols = rows[i].querySelectorAll('td, th');
                 for (let j = 0; j < cols.length; j++) {
-                    let text = cols[j].innerText.replace(/"/g, '""');
-                    row.push('"' + text + '"');
+                    row.push(csvCell(cols[j].innerText.trim()));
                 }
                 csv.push(row.join(','));
             }
-            csv.push('"إعداد: محمد ربيع - 01121573708"');
-            
-            let csvString = csv.join('\n');
-            let blob = new Blob(['\ufeff' + csvString], { type: 'text/csv;charset=utf-8;' });
-            let url = URL.createObjectURL(blob);
-            let a = document.createElement('a');
-            a.href = url;
-            a.download = filename + '_' + new Date().toISOString().slice(0,10) + '.csv';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            csv.push(csvCell('إعداد: محمد ربيع - 01121573708'));
+            let blob = new Blob(['\ufeff' + csv.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            downloadBlob(blob, filename + '_' + new Date().toISOString().slice(0, 10) + '.csv');
         }
 
         // --- تصدير إلى PDF مع التوقيع الرسمي في الأسفل ---
         function exportElementToPDF(containerId, reportTitle = 'تقرير_مساحي') {
-            let element = document.getElementById(containerId);
-            if (!element) {
-                alert("لا توجد بيانات متاحة للتحميل.");
-                return;
-            }
-            let printWindow = window.open('', '_blank');
-            printWindow.document.write(`
-                <html lang="ar" dir="rtl">
-                <head>
-                    <title>${reportTitle}</title>
-                    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
-                    <style>
-                        body { font-family: 'Cairo', sans-serif; padding: 25px; color: #1e293b; }
-                        h2 { text-align: center; color: #1e3a8a; margin-bottom: 20px; font-size: 22px; }
-                        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; direction: ltr; }
-                        th, td { border: 1px solid #cbd5e1; padding: 12px; text-align: center; font-size: 15px; }
-                        th { background-color: #0f172a; color: white; }
-                        tr:nth-child(even) { background-color: #f8fafc; }
-                        .report-footer-logo { text-align: center; margin-top: 30px; padding: 15px; font-size: 16px; font-weight: 800; color: #1e3a8a; border-top: 2px solid #f59e0b; background: #fdfbf7; }
-                    </style>
-                </head>
-                <body>
-                    <h2>تطبيق الربيع للمساحة - ${reportTitle}</h2>
-                    ${element.innerHTML}
-                    <div class="report-footer-logo"><i class="fas fa-signature" style="color:#f59e0b;"></i> إعداد: محمد ربيع | 01121573708</div>
-                </body>
-                </html>
-            `);
-            printWindow.document.close();
-            printWindow.focus();
-            setTimeout(() => {
-                printWindow.print();
-                printWindow.close();
-            }, 600);
+            const element = document.getElementById(containerId);
+            if (!element) { uiAlert("لا توجد بيانات متاحة للتحميل."); return; }
+            const cleanClone = element.cloneNode(true);
+            cleanClone.querySelectorAll('script, iframe, object, embed').forEach(n => n.remove());
+            cleanClone.querySelectorAll('*').forEach(el => {
+                Array.from(el.attributes).forEach(attr => {
+                    if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+                });
+            });
+            const frame = document.createElement('iframe');
+            frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+            document.body.appendChild(frame);
+            const safeTitle = esc(String(reportTitle).replace(/_/g, ' '));
+            const doc = frame.contentDocument || frame.contentWindow.document;
+            doc.open();
+            doc.write(
+                '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>' + safeTitle + '</title>' +
+                '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">' +
+                '<style>' +
+                'body{font-family:"IBM Plex Sans Arabic",sans-serif;padding:24px;color:#14231f;line-height:1.6;}' +
+                'h2{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;text-align:center;color:#12453f;margin:0 0 18px;font-size:22px;border-bottom:4px solid #d9f23d;padding-bottom:10px;}' +
+                'table{width:100%;border-collapse:collapse;margin:12px 0 18px;direction:ltr;}' +
+                'th,td{border:1px solid #cdd5c3;padding:10px 8px;text-align:center;font-size:14px;}' +
+                'th{background-color:#12453f;color:#fff;font-weight:700;}' +
+                'tr:nth-child(even) td{background-color:#f6f8f1;}' +
+                '.slope-info{background:#eaf7a8;color:#14231f;padding:10px 14px;border-radius:8px;font-weight:700;margin-bottom:12px;border-right:5px solid #12453f;}' +
+                '.report-footer-logo{text-align:center;margin-top:26px;padding:12px;font-size:15px;font-weight:700;color:#12453f;border-top:2px solid #12453f;background:#f6f8f1;border-radius:6px;}' +
+                '@media print{@page{margin:12mm;}body{padding:0;}}' +
+                '</style></head><body>' +
+                '<h2 style="display:flex;align-items:center;justify-content:center;gap:10px;"><svg width="34" height="34" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" style="border-radius:8px;flex-shrink:0;"><rect width="256" height="256" fill="#12453f"/><defs><clipPath id="pdm"><polygon points="128,36 220,128 128,220 36,128"/></clipPath></defs><g clip-path="url(#pdm)" fill="none" stroke="#fbfcf8" stroke-width="11" stroke-linecap="round"><path d="M30 128 C78 128, 92 84, 178 78"/><path d="M78 178 C144 172, 166 128, 226 128"/></g><polygon points="128,38 218,128 128,218 38,128" fill="none" stroke="#fbfcf8" stroke-width="13"/><line x1="128" y1="45" x2="128" y2="62" stroke="#d9f23d" stroke-width="7" stroke-linecap="round"/><g stroke="#d9f23d" stroke-width="7" stroke-linecap="round"><line x1="128" y1="95" x2="128" y2="108"/><line x1="128" y1="148" x2="128" y2="161"/><line x1="95" y1="128" x2="108" y2="128"/><line x1="148" y1="128" x2="161" y2="128"/></g><circle cx="128" cy="128" r="10.5" fill="#d9f23d"/></svg><span>تطبيق الربيع للمساحة — ' + safeTitle + '</span></h2>' +
+                '<div id="printRoot"></div>' +
+                '<div class="report-footer-logo">إعداد: محمد ربيع | 01121573708</div>' +
+                '</body></html>'
+            );
+            doc.close();
+            const root = doc.getElementById('printRoot');
+            if (root) root.appendChild(doc.importNode(cleanClone, true));
+            const finishPrint = () => {
+                try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { uiAlert('تعذر فتح نافذة الطباعة.'); }
+                setTimeout(() => frame.remove(), 2000);
+            };
+            if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => setTimeout(finishPrint, 200)).catch(() => setTimeout(finishPrint, 500));
+            else setTimeout(finishPrint, 600);
         }
 
 
@@ -2074,14 +2355,17 @@ async function ewDraw3D(pts, tris) {
             const dia = (g('s_dia') || 0) * diaFactor;
             const start = g('s_start'), end = g('s_end'), len = g('s_length'), interval = g('s_interval'), hi = g('s_hi');
             const has_hi = !isNaN(hi);
-            if (isNaN(start) || isNaN(end) || isNaN(len) || isNaN(interval) || interval <= 0 || len <= 0) return alert("يرجى إدخال بيانات صحيحة.");
             const thick = g('s_thick') || 0;
+            if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(len) || !Number.isFinite(interval) || interval <= 0 || len <= 0) return uiAlert("يرجى إدخال بيانات صحيحة.");
+            if (dia < 0 || thick < 0) return uiAlert("قطر الماسورة وسمكها لا يمكن أن يكونا سالبين.");
+            const n = Math.floor(len / interval + 1e-9);
+            if (n > MAX_CALC_ROWS) return uiAlert("عدد الصفوف كبير جداً (الحد الأقصى " + MAX_CALC_ROWS + "). كبّر المسافة بين النقاط.");
             const thickM = document.getElementById('s_thick_unit').value === 'cm' ? thick / 100 : thick * 0.0254;
             const outerDia = dia + 2 * thickM;
             const slope = (start - end) / len;
             let html = `<div class="slope-info"><i class="fas fa-info-circle"></i> انحدار القاع = ${exactNum(Math.abs(slope * 100))} سم لكل متر طولي</div><div id="printSewageArea">`;
             html += '<table id="exportSewageTable"><tr><th>المسافة (م)</th><th>أسفل الماسورة (Invert)</th><th>أعلى الماسورة (Crown)</th>' + (has_hi ? '<th>قامة أسفل الماسورة</th><th>قامة أعلى الماسورة</th>' : '') + '</tr>';
-            const n = Math.floor(len / interval + 1e-9), ds = [];
+            const ds = [];
             for (let i = 0; i <= n; i++) ds.push(i * interval);
             if (len - n * interval > 1e-9) ds.push(len);
             ds.forEach(d => {
@@ -2097,27 +2381,33 @@ async function ewDraw3D(pts, tris) {
             document.getElementById('s_result').innerHTML = html;
             document.getElementById('s_custom_box').style.display = 'block';
             document.getElementById('s_custom_result').innerHTML = '';
+            if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-sewage');
         }
         function calcCustomNetworkPoint() {
             const g = id => parseFloat(document.getElementById(id).value);
             const start = g('s_start'), end = g('s_end'), len = g('s_length'), d = g('s_custom_dist'), hi = g('s_hi');
-            if (isNaN(d) || d < 0 || d > len) return alert("مسافة غير صحيحة.");
+            if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(len) || len <= 0) return uiAlert("يرجى إدخال بيانات الفرعة الأساسية أولاً.");
+            if (!Number.isFinite(d) || d < 0 || d > len) return uiAlert("مسافة غير صحيحة.");
             const inv = start - d * ((start - end) / len);
             let html = `<div class="custom-result-box">منسوب قاع النقطة = <span style="color:var(--primary); font-size:1.1rem;">${exactNum(inv)}</span>`;
-            if (!isNaN(hi)) html += `<br>قراءة قامة القاع = <span style="color:var(--success); font-size:1.1rem;">${exactNum(hi - inv)}</span>`;
+            if (Number.isFinite(hi)) html += `<br>قراءة قامة القاع = <span style="color:var(--success); font-size:1.1rem;">${exactNum(hi - inv)}</span>`;
             document.getElementById('s_custom_result').innerHTML = html + '</div>';
+            if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-sewage');
         }
 
         // ===== الترع والمصارف =====
         function calcCanal() {
             const g = id => parseFloat(document.getElementById(id).value);
             const start = g('cn_start'), end = g('cn_end'), len = g('cn_length'), interval = g('cn_interval'), depth = g('cn_depth'), width = g('cn_width'), z = g('cn_side'), hi = g('cn_hi');
-            if (isNaN(start) || isNaN(end) || isNaN(len) || isNaN(interval) || interval <= 0 || len <= 0) return alert("يرجى إدخال بيانات صحيحة.");
-            const hasHi = !isNaN(hi), hasD = !isNaN(depth) && depth > 0, hasW = !isNaN(width) && width > 0, hasTop = hasD && hasW && !isNaN(z) && z >= 0;
+            if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(len) || !Number.isFinite(interval) || interval <= 0 || len <= 0) return uiAlert("يرجى إدخال بيانات صحيحة.");
+            if ((Number.isFinite(depth) && depth < 0) || (Number.isFinite(width) && width < 0) || (Number.isFinite(z) && z < 0)) return uiAlert("العمق والعرض وميل الجانب لا يمكن أن تكون سالبة.");
+            const n = Math.floor(len / interval + 1e-9);
+            if (n > MAX_CALC_ROWS) return uiAlert("عدد الصفوف كبير جداً (الحد الأقصى " + MAX_CALC_ROWS + "). كبّر المسافة بين النقاط.");
+            const hasHi = Number.isFinite(hi), hasD = Number.isFinite(depth) && depth > 0, hasW = Number.isFinite(width) && width > 0, hasTop = hasD && hasW && Number.isFinite(z) && z >= 0;
             const slope = (start - end) / len;
             let html = `<div class="slope-info"><i class="fas fa-info-circle"></i> انحدار القاع = ${exactNum(Math.abs(slope * 100))} سم لكل متر طولي</div><div id="printCanalArea">`;
             html += '<table id="exportCanalTable"><tr><th>المسافة (م)</th><th>منسوب القاع</th>' + (hasD ? '<th>منسوب الجمة</th>' : '') + (hasW ? '<th>عرض القاع</th>' : '') + (hasTop ? '<th>العرض عند الجمة</th>' : '') + (hasHi ? '<th>قامة القاع</th>' + (hasD ? '<th>قامة الجمة</th>' : '') : '') + '</tr>';
-            const n = Math.floor(len / interval + 1e-9), ds = [];
+            const ds = [];
             for (let i = 0; i <= n; i++) ds.push(i * interval);
             if (len - n * interval > 1e-9) ds.push(len);
             ds.forEach(d => {
@@ -2133,16 +2423,19 @@ async function ewDraw3D(pts, tris) {
             document.getElementById('cn_result').innerHTML = html;
             document.getElementById('cn_custom_box').style.display = 'block';
             document.getElementById('cn_custom_result').innerHTML = '';
+            if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-canal');
         }
         function calcCustomCanalPoint() {
             const g = id => parseFloat(document.getElementById(id).value);
             const start = g('cn_start'), end = g('cn_end'), len = g('cn_length'), d = g('cn_custom_dist'), depth = g('cn_depth'), hi = g('cn_hi');
-            if (isNaN(d) || d < 0 || d > len) return alert("مسافة غير صحيحة.");
-            const bed = start - d * ((start - end) / len), hasD = !isNaN(depth) && depth > 0;
+            if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(len) || len <= 0) return uiAlert("يرجى إدخال بيانات الترعة الأساسية أولاً.");
+            if (!Number.isFinite(d) || d < 0 || d > len) return uiAlert("مسافة غير صحيحة.");
+            const bed = start - d * ((start - end) / len), hasD = Number.isFinite(depth) && depth > 0;
             let html = `<div class="custom-result-box">منسوب القاع = <span style="color:var(--primary); font-size:1.1rem;">${exactNum(bed)}</span>`;
             if (hasD) html += `<br>منسوب الجمة = <span style="color:var(--primary); font-size:1.1rem;">${exactNum(bed + depth)}</span>`;
-            if (!isNaN(hi)) html += `<br>قراءة قامة القاع = <span style="color:var(--success); font-size:1.1rem;">${exactNum(hi - bed)}</span>` + (hasD ? `<br>قراءة قامة الجمة = <span style="color:var(--success); font-size:1.1rem;">${exactNum(hi - bed - depth)}</span>` : '');
+            if (Number.isFinite(hi)) html += `<br>قراءة قامة القاع = <span style="color:var(--success); font-size:1.1rem;">${exactNum(hi - bed)}</span>` + (hasD ? `<br>قراءة قامة الجمة = <span style="color:var(--success); font-size:1.1rem;">${exactNum(hi - bed - depth)}</span>` : '');
             document.getElementById('cn_custom_result').innerHTML = html + '</div>';
+            if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-canal');
         }
 
         // ===== إحداثياتي =====
@@ -2151,14 +2444,11 @@ async function ewDraw3D(pts, tris) {
         function myPts() { try { return JSON.parse(localStorage.getItem(MYPTS_KEY) || '[]'); } catch (e) { return []; } }
         function myPtsSet(a) { try { localStorage.setItem(MYPTS_KEY, JSON.stringify(a.slice(0, 500))); } catch (e) {} }
         function toUTM(lat, lon, zone) {
-            const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2), R = Math.PI / 180;
-            const phi = lat * R, lam0 = ((zone - 1) * 6 - 180 + 3) * R;
-            const N = a / Math.sqrt(1 - e2 * Math.sin(phi) ** 2), T = Math.tan(phi) ** 2, C = ep2 * Math.cos(phi) ** 2, A = Math.cos(phi) * (lon * R - lam0);
-            const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * phi - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * phi) + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * phi) - (35 * e2 ** 3 / 3072) * Math.sin(6 * phi));
-            const E = k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120) + 500000;
-            let Nn = k0 * (M + N * Math.tan(phi) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720));
-            if (lat < 0) Nn += 10000000;
-            return { E, N: Nn };
+            if (window.GeoProj) {
+                const r = window.GeoProj.toUTM(lat, lon, zone);
+                return { E: r.E, N: lat < 0 ? r.N + 10000000 : r.N };
+            }
+            return { E: NaN, N: NaN };
         }
         function toDMS(v, pos, neg) {
             const h = v >= 0 ? pos : neg; v = Math.abs(v);
@@ -2226,7 +2516,7 @@ async function ewDraw3D(pts, tris) {
             const t = myLocText() + '\nhttps://www.google.com/maps?q=' + myLoc.lat + ',' + myLoc.lon;
             if (navigator.share) navigator.share({ title: 'موقعي', text: t }).catch(() => {}); else myLocCopy();
         }
-        function myLocMap() { if (myLoc) window.open('https://www.google.com/maps?q=' + myLoc.lat + ',' + myLoc.lon, '_blank'); }
+        function myLocMap() { if (myLoc) window.open('https://www.google.com/maps?q=' + myLoc.lat + ',' + myLoc.lon, '_blank', 'noopener,noreferrer'); }
         function myLocSave() {
             if (!myLoc) return;
             const u = myLocUTM(), a = myPts(), nm = document.getElementById('ml_name').value.trim() || ('P' + (a.length + 1));
@@ -2243,8 +2533,8 @@ async function ewDraw3D(pts, tris) {
         function myPtsCSV() {
             const a = myPts(); if (!a.length) return;
             const rows = [['Name', 'Lat', 'Lon', 'UTM Zone', 'E', 'N', 'Accuracy(m)', 'Alt(m)', 'Time']].concat(a.map(p => [p.name, p.lat.toFixed(7), p.lon.toFixed(7), p.zone, p.E.toFixed(2), p.N.toFixed(2), p.acc == null ? '' : p.acc.toFixed(1), p.alt == null ? '' : p.alt.toFixed(1), new Date(p.at).toLocaleString('en-GB')]));
-            const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
-            const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); l.download = 'احداثياتي.csv'; l.click();
+            const csv = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+            downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'احداثياتي.csv');
         }
 
         function calcRamps() {
@@ -2255,7 +2545,9 @@ async function ewDraw3D(pts, tris) {
             let hi = parseFloat(document.getElementById('r_hi').value);
             let has_hi = !isNaN(hi);
             
-            if(isNaN(start) || isNaN(end) || isNaN(len) || isNaN(interval) || interval <= 0 || len <= 0) return alert("يرجى إدخال بيانات صحيحة.");
+            if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(len) || !Number.isFinite(interval) || interval <= 0 || len <= 0) return uiAlert("يرجى إدخال بيانات صحيحة.");
+            const n = Math.floor(len / interval + 1e-9);
+            if (n > MAX_CALC_ROWS) return uiAlert("عدد الصفوف كبير جداً (الحد الأقصى " + MAX_CALC_ROWS + "). كبّر المسافة بين النقاط.");
 
             let slopePerMeter = (end - start) / len;
             let slopeCm = exactNum(Math.abs(slopePerMeter * 100));
@@ -2265,14 +2557,18 @@ async function ewDraw3D(pts, tris) {
             html += `<div id="printRampsArea"><table id="exportRampsTable"><tr><th>المسافة (م)</th><th>المنسوب (م)</th>`;
             if(has_hi) html += '<th>قراءة القامة للتوقيع (م)</th>';
             html += '</tr>';
-            
-            for(let d = 0; d <= len; d += interval) {
+
+            const ds = [];
+            for (let i = 0; i <= n; i++) ds.push(i * interval);
+            const hasExtraEnd = (len - n * interval) > 1e-9;
+            ds.forEach((d, idx) => {
                 let currentElev = start + (d * slopePerMeter);
-                html += `<tr><td>${exactNum(d)}</td><td style="font-weight:700;">${exactNum(currentElev)}</td>`;
+                let isEnd = !hasExtraEnd && idx === ds.length - 1;
+                html += `<tr><td>${exactNum(d)}${isEnd ? ' (النهاية)' : ''}</td><td style="font-weight:700;">${exactNum(currentElev)}</td>`;
                 if(has_hi) html += `<td style="font-weight:800; color:var(--success);">${exactNum(hi - currentElev)}</td>`;
                 html += `</tr>`;
-            }
-            if(len % interval !== 0) {
+            });
+            if (hasExtraEnd) {
                 html += `<tr style="background:#eff6ff;"><td>${exactNum(len)} (النهاية)</td><td style="font-weight:800; color:var(--primary);">${exactNum(end)}</td>`;
                 if(has_hi) html += `<td style="font-weight:800; color:var(--success);">${exactNum(hi - end)}</td>`;
                 html += `</tr>`;
@@ -2287,7 +2583,8 @@ async function ewDraw3D(pts, tris) {
             
             document.getElementById('r_result').innerHTML = html;
             document.getElementById('r_custom_box').style.display = 'block';
-            document.getElementById('r_custom_result').innerHTML = ''; 
+            document.getElementById('r_custom_result').innerHTML = '';
+            if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-roads');
         }
 
         function calcCustomRampPoint() {
@@ -2296,47 +2593,72 @@ async function ewDraw3D(pts, tris) {
             let len = parseFloat(document.getElementById('r_length').value);
             let customDist = parseFloat(document.getElementById('r_custom_dist').value);
             let hi = parseFloat(document.getElementById('r_hi').value);
-            let has_hi = !isNaN(hi);
+            let has_hi = Number.isFinite(hi);
 
-            if(isNaN(customDist) || customDist < 0 || customDist > len) return alert("مسافة غير صحيحة.");
+            if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(len) || len <= 0) return uiAlert("يرجى إدخال بيانات الطريق أو الرامب الأساسية أولاً.");
+            if (!Number.isFinite(customDist) || customDist < 0 || customDist > len) return uiAlert("مسافة غير صحيحة.");
             let targetElev = start + (customDist * ((end - start) / len));
-            
+
             let html = `<div class="custom-result-box">المنسوب عند مسافة ${exactNum(customDist)} م = <span style="color:var(--primary); font-size:1.1rem;">${exactNum(targetElev)}</span>`;
             if(has_hi) html += `<br>قراءة القامة المطلوبة = <span style="color:var(--success); font-size:1.1rem;">${exactNum(hi - targetElev)}</span>`;
             html += `</div>`;
             document.getElementById('r_custom_result').innerHTML = html;
+            if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-roads');
         }
 
 
 
 
 
+        let _notesSaveTimer = null;
+        function scheduleNotesSave() {
+            const st = document.getElementById('freeNotesStatus');
+            if (st) st.textContent = 'جاري الحفظ...';
+            clearTimeout(_notesSaveTimer);
+            _notesSaveTimer = setTimeout(() => {
+                try {
+                    localStorage.setItem('free_notes_rabie_v2', document.getElementById('freeNotesArea').value);
+                    if (st) st.textContent = 'تم الحفظ تلقائياً ✓';
+                } catch (e) {
+                    if (st) st.textContent = 'تعذر الحفظ (مساحة المتصفح ممتلئة).';
+                }
+            }, 500);
+        }
         function saveFreeNotes() {
-            let notes = document.getElementById('freeNotesArea').value;
-            localStorage.setItem('free_notes_rabie_v2', notes);
-            alert("تم حفظ الملاحظات بنجاح في متصفحك.");
+            clearTimeout(_notesSaveTimer);
+            try {
+                localStorage.setItem('free_notes_rabie_v2', document.getElementById('freeNotesArea').value);
+                const st = document.getElementById('freeNotesStatus');
+                if (st) st.textContent = 'تم الحفظ ✓';
+                uiAlert("تم حفظ الملاحظات بنجاح في متصفحك.");
+            } catch (e) {
+                uiAlert("تعذر حفظ الملاحظات (مساحة التخزين ممتلئة).");
+            }
         }
 
         function runQuickCalc() {
             let expr = document.getElementById('quickCalcInput').value;
             try {
-                let sanitized = expr.replace(/[^0-9+\-*/().\s]/g, '');
-                let res = Function('"use strict";return (' + sanitized + ')')();
-                if (isNaN(res)) throw new Error();
+                let res = safeCalcEval(expr);
                 let resultBox = document.getElementById('quickCalcResult');
                 resultBox.style.display = 'block';
                 resultBox.innerHTML = `النتيجة = <span style="color:var(--primary); font-size:1.2rem;">${exactNum(res)}</span>`;
+                if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-notebook');
             } catch(e) {
-                alert("يرجى إدخال عملية حسابية صحيحة.");
+                uiAlert(e && e.message === 'قسمة على صفر' ? "لا يمكن القسمة على صفر." : "يرجى إدخال عملية حسابية صحيحة.");
             }
         }
 
-        window.onload = function() {
-            let savedNotes = localStorage.getItem('free_notes_rabie_v2');
-            if(savedNotes) {
-                document.getElementById('freeNotesArea').value = savedNotes;
-            }
-        };
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                let savedNotes = localStorage.getItem('free_notes_rabie_v2');
+                if (savedNotes) document.getElementById('freeNotesArea').value = savedNotes;
+                const ob = document.getElementById('outdoorBtn');
+                if (ob && document.body.classList.contains('outdoor')) { ob.classList.add('on'); ob.setAttribute('aria-pressed', 'true'); }
+            } catch (e) {}
+            const h = location.hash.slice(1);
+            if (h && document.getElementById(h)?.classList.contains('section')) openTab(h, null, true);
+        });
 
         const formulaCats = ['الميزانية والمناسيب', 'الميول والمنحدرات', 'الصرف والترع', 'الإحداثيات والمضلعات', 'قياس المسافات', 'المنحنيات', 'الكميات'];
         const formulasData = [
@@ -2440,9 +2762,11 @@ async function ewDraw3D(pts, tris) {
             const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
             const c = document.createElement('canvas');
             c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-            const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-            ctx.drawImage(bmp, 0, 0, c.width, c.height);
-            return c.toDataURL('image/jpeg', 0.8).split(',')[1];
+            try {
+                const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+                ctx.drawImage(bmp, 0, 0, c.width, c.height);
+                return c.toDataURL('image/jpeg', 0.8).split(',')[1];
+            } finally { if (bmp && bmp.close) bmp.close(); }
         }
         function loadPdfJs() {
             return window.pdfjsLib ? Promise.resolve() : new Promise((ok, no) => {
@@ -2453,12 +2777,15 @@ async function ewDraw3D(pts, tris) {
         }
         async function pdfFirstPageJpeg(f) {
             await loadPdfJs();
-            const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise, page = await pdf.getPage(1), v0 = page.getViewport({ scale: 1 });
-            const vp = page.getViewport({ scale: Math.min(3, 1800 / Math.max(v0.width, v0.height)) });
-            const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
-            const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-            await page.render({ canvasContext: ctx, viewport: vp }).promise;
-            return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+            const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+            try {
+                const page = await pdf.getPage(1), v0 = page.getViewport({ scale: 1 });
+                const vp = page.getViewport({ scale: Math.min(3, 1800 / Math.max(v0.width, v0.height)) });
+                const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+                const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+                await page.render({ canvasContext: ctx, viewport: vp }).promise;
+                return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+            } finally { if (pdf && pdf.destroy) await pdf.destroy(); }
         }
         async function sniffKind(f) {
             const b = new Uint8Array(await f.slice(0, 64).arrayBuffer());
@@ -2536,7 +2863,7 @@ async function ewDraw3D(pts, tris) {
                 try { return { mediaType: 'image/jpeg', data: await pdfFirstPageJpeg(f) }; }
                 catch (e) { if (f.size <= 2.5 * 1024 * 1024) return { mediaType: 'application/pdf', data: await fileToB64(f) }; throw new Error('ملف الـ PDF كبير (أكتر من 2.5 ميجا). صدّر صفحة واحدة منه كصورة أو PDF أصغر.'); }
             }
-            if (kind === 'dxf') { if (f.size > 150 * 1024 * 1024) throw new Error('ملف DXF كبير جداً (أكتر من 150 ميجا). صدّر جزء من اللوحة أو PDF.'); return { mediaType: 'text/plain', text: dxfSummary(await readDxfText(f)) }; }
+            if (kind === 'dxf') { if (f.size > 50 * 1024 * 1024) throw new Error('ملف DXF كبير جداً على المتصفح (أكتر من 50 ميجا). صدّر جزء من اللوحة أو PDF.'); if (f.size > 15 * 1024 * 1024) aiStatus('الملف كبير نسبياً، التحليل ممكن ياخد لحظات...'); return { mediaType: 'text/plain', text: dxfSummary(await readDxfText(f)) }; }
             if (kind === 'bdxf') throw new Error('ملف DXF ثنائي (Binary). من الأوتوكاد احفظه DXF نصي (ASCII) أو ارفع PDF.');
             if (kind === 'dwg') throw new Error('ملف DWG مش بيتقرأ مباشرة. من الأوتوكاد اعمل Save As ← DXF، أو Plot ← PDF، وارفعه.');
             throw new Error('الصيغة دي مش مدعومة. ارفع صورة أو PDF أو DXF.');
@@ -2608,7 +2935,6 @@ async function ewDraw3D(pts, tris) {
     <script src="firebase-config.js"></script>
     <script>
         const HLS = 'rabia_history';
-        const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const H = {
             cloud: () => !!(window.Cloud && window.isRegistered && navigator.onLine),
             local() { try { return JSON.parse(localStorage.getItem(HLS) || '[]'); } catch (e) { return []; } },
@@ -2618,30 +2944,26 @@ async function ewDraw3D(pts, tris) {
             async remove(id) { if (H.cloud()) return window.Cloud.remove(id); H.saveLocal(H.local().filter(x => x.id !== id)); },
             async clear() { if (H.cloud()) return window.Cloud.clear(); H.saveLocal([]); }
         };
-        document.addEventListener('click', ev => {
-            const b = ev.target.closest('button[onclick^="calc"], button[onclick^="runQuickCalc"]');
-            if (!b) return;
-            setTimeout(() => {
-                const sec = b.closest('.section');
-                if (!sec) return;
-                const res = Array.from(sec.querySelectorAll('.result-container, .custom-result-box, #r_custom_result, #s_custom_result'))
-                    .map(x => x.innerText.trim()).filter(Boolean).join('\n');
-                if (!res) return;
-                const inputs = [];
-                sec.querySelectorAll('input, select, textarea').forEach(el => {
-                    if (!el.id || el.type === 'file' || el.type === 'button' || el.value === '') return;
-                    const g = el.closest('.form-group'), lb = g && g.querySelector('label');
-                    inputs.push({ id: el.id, l: lb ? lb.textContent.trim().replace(/[:：]\s*$/, '') : el.id, v: el.value });
-                });
-                const h2 = sec.querySelector('h2');
-                H.add({ sec: sec.id, title: h2 ? h2.textContent.trim() : sec.id, inputs: inputs.slice(0, 40), result: res.slice(0, 500), at: Date.now() }).catch(() => {});
-            }, 400);
-        });
+        function saveCalcHistory(secId) {
+            const sec = document.getElementById(secId);
+            if (!sec) return;
+            const res = Array.from(sec.querySelectorAll('.result-container, .custom-result-box, #cx_out, #lbOut'))
+                .map(x => (x.innerText || '').trim()).filter(Boolean).join('\n');
+            if (!res) return;
+            const inputs = [];
+            sec.querySelectorAll('input, select, textarea').forEach(el => {
+                if (!el.id || el.type === 'file' || el.type === 'button' || el.type === 'checkbox' || el.value === '') return;
+                const g = el.closest('.form-group'), lb = g && g.querySelector('label');
+                inputs.push({ id: el.id, l: lb ? lb.textContent.trim().replace(/[:：]\s*$/, '') : el.id, v: String(el.value).slice(0, 200) });
+            });
+            const h2 = sec.querySelector('h2');
+            H.add({ sec: sec.id, title: h2 ? h2.textContent.trim() : sec.id, inputs: inputs.slice(0, 40), result: res.slice(0, 500), at: Date.now() }).catch(() => {});
+        }
         function paintAuth(u) {
             const b = document.getElementById('authBtn');
             if (!window.Cloud) { b.hidden = true; return; }
             b.hidden = false;
-            b.innerHTML = (u && !u.isAnonymous) ? (u.photoURL ? '<img src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '<i class="fas fa-user"></i>') : '<i class="fab fa-google"></i> دخول';
+            const ph = (u && !u.isAnonymous) ? safeUrl(u.photoURL) : ''; b.innerHTML = (u && !u.isAnonymous) ? (ph ? '<img src="' + esc(ph) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '<i class="fas fa-user"></i>') : '<i class="fab fa-google"></i> دخول';
         }
         function authClick() {
             if (window.isRegistered) { openTab('tab-history', document.querySelector('.drawer-nav-btn[onclick*="tab-history"]')); renderHistory(); }
@@ -2656,7 +2978,7 @@ async function ewDraw3D(pts, tris) {
                 hideGate();
                 const loc = H.local();
                 if (loc.length) { try { for (const e of loc.reverse()) await window.Cloud.add(e); H.saveLocal([]); } catch (e) {} }
-            } else if (window.Cloud && navigator.onLine && !sessionStorage.getItem(GUEST_KEY)) showGate();
+            } // نفتح مباشرة على الأدوات دون حجب الشاشة، والدخول يُطلب فقط عند الميزات السحابية
             if (document.getElementById('tab-history').classList.contains('active')) renderHistory();
             if (document.getElementById('tab-qa').classList.contains('active')) renderQA();
             if (document.getElementById('tab-videos').classList.contains('active')) renderVideos();
@@ -2673,20 +2995,23 @@ async function ewDraw3D(pts, tris) {
             try { items = await H.list(); } catch (e) { list.textContent = 'تعذر تحميل السجل.'; return; }
             window._hItems = items;
             if (!items.length) { list.innerHTML = '<div class="f-empty">لسه مفيش عمليات محفوظة. أي حساب تعمله هيتسجل هنا.</div>'; return; }
-            list.innerHTML = items.map((x, i) =>
-                '<div class="h-item"><div class="h-head"><strong>' + esc(x.title) + '</strong><span class="h-date">' + esc(new Date(x.at).toLocaleString('ar-EG')) + '</span></div>' +
-                '<div class="h-in">' + esc((x.inputs || []).slice(0, 6).map(p => p.l + ': ' + p.v).join(' | ')) + '</div>' +
-                '<div class="h-res">' + esc(String(x.result || '').slice(0, 220)) + '</div>' +
-                '<div class="h-act"><button class="f-btn" onclick="historyRestore(' + i + ')">استرجاع المدخلات</button><button class="f-btn del" onclick="historyDelete(' + i + ')">حذف</button></div></div>'
-            ).join('');
+            list.innerHTML = items.map((x, i) => {
+                const dt = new Date(x.at);
+                const dateStr = isNaN(dt.getTime()) ? '—' : dt.toLocaleString('ar-EG');
+                return '<div class="h-item"><div class="h-head"><strong>' + esc(x.title) + '</strong><span class="h-date">' + esc(dateStr) + '</span></div>' +
+                    '<div class="h-in">' + esc((x.inputs || []).slice(0, 6).map(p => p.l + ': ' + p.v).join(' | ')) + '</div>' +
+                    '<div class="h-res">' + esc(String(x.result || '').slice(0, 220)) + '</div>' +
+                    '<div class="h-act"><button class="f-btn" onclick="historyRestore(' + i + ')">استرجاع المدخلات</button><button class="f-btn del" onclick="historyDelete(' + i + ')">حذف</button></div></div>';
+            }).join('');
         }
         function historyRestore(i) {
-            const x = window._hItems[i];
+            const x = window._hItems && window._hItems[i];
+            if (!x) return;
             (x.inputs || []).forEach(p => {
-                const el = document.getElementById(p.id);
-                if (el) { el.value = p.v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+                const el = typeof p.id === 'string' ? document.getElementById(p.id) : null;
+                if (el && el.type !== 'file') { el.value = p.v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
             });
-            openTab(x.sec, document.querySelector('.drawer-nav-btn[onclick*="\'' + x.sec + '\'"]'));
+            openTab(String(x.sec || ''), findDrawerBtn(String(x.sec || '')));
         }
         async function historyDelete(i) { await H.remove(window._hItems[i].id); renderHistory(); }
         async function historyClearAll() { if (confirm('تمسح كل السجل؟')) { await H.clear(); renderHistory(); } }
@@ -2700,7 +3025,8 @@ async function ewDraw3D(pts, tris) {
             document.getElementById('gtSignup').className = m === 'signup' ? 'on' : '';
             document.getElementById('gfName').hidden = m !== 'signup';
             document.getElementById('gSubmit').textContent = m === 'signup' ? 'إنشاء الحساب' : 'دخول';
-            document.getElementById('gErr').textContent = '';
+            const ge = document.getElementById('gErr'); ge.textContent = ''; ge.style.color = '';
+            document.getElementById('gPass').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
         }
         const AUTH_ERR = {
             'auth/invalid-credential': 'البريد أو كلمة السر غير صحيحة.',
@@ -2718,7 +3044,7 @@ async function ewDraw3D(pts, tris) {
             const email = document.getElementById('gEmail').value.trim(), pass = document.getElementById('gPass').value, name = document.getElementById('gName').value.trim();
             if (!email || !pass) { err.textContent = 'اكتب البريد وكلمة السر.'; return; }
             if (gateM === 'signup' && !name) { err.textContent = 'اكتب اسمك.'; return; }
-            btn.disabled = true; err.textContent = '';
+            btn.disabled = true; err.textContent = ''; err.style.color = '';
             try { gateM === 'signup' ? await Cloud.emailSignUp(name, email, pass) : await Cloud.emailSignIn(email, pass); }
             catch (e) { err.textContent = AUTH_ERR[e.code] || ('تعذر تسجيل الدخول: ' + (e.code || '')); }
             btn.disabled = false;
@@ -2735,7 +3061,8 @@ async function ewDraw3D(pts, tris) {
         function togglePass() {
             const i = document.getElementById('gPass'), show = i.type === 'password';
             i.type = show ? 'text' : 'password';
-            document.querySelector('.eye i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+            const icon = document.querySelector('#authGate .eye i');
+            if (icon) icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
         }
         let cType = 'سؤال';
         function openContact() { document.getElementById('contactSheet').hidden = false; }
@@ -2745,7 +3072,7 @@ async function ewDraw3D(pts, tris) {
             const u = window.currentUser, m = document.getElementById('cText').value.trim();
             return 'السلام عليكم، (' + cType + ') من موقع الربيع للمساحة:\n' + m + ((u && !u.isAnonymous) ? '\n\nالاسم: ' + (u.displayName || u.email) : '');
         }
-        function cWA() { window.open('https://wa.me/201121573708?text=' + encodeURIComponent(cMsg()), '_blank'); }
+        function cWA() { window.open('https://wa.me/201121573708?text=' + encodeURIComponent(cMsg()), '_blank', 'noopener,noreferrer'); }
         function cMail() { location.href = 'mailto:mohamedrabia6668@gmail.com?subject=' + encodeURIComponent(cType + ' - الربيع للمساحة') + '&body=' + encodeURIComponent(cMsg()); }
 
         let qaItems = [], qFilter = 'all';
@@ -2805,8 +3132,8 @@ async function ewDraw3D(pts, tris) {
             const me = window.currentUser && window.currentUser.uid;
             el.innerHTML = list.map(a =>
                 '<div class="acard"><div class="qhead">' + avHtml(a.name, a.photo) + '<div class="who"><strong>' + esc(a.name) + '</strong><small>' + esc(ago(a.at)) + '</small></div>' +
-                ((a.uid === me || window.isAdmin) ? '<button class="qpill del" onclick="delA(' + i + ',\'' + esc(a.id) + '\')" aria-label="حذف"><i class="fas fa-trash"></i></button>' : '') +
-                (a.uid !== me ? '<button class="qpill" onclick="rptA(' + i + ',\'' + esc(a.id) + '\')" aria-label="إبلاغ"><i class="fas fa-flag"></i></button>' : '') +
+                ((a.uid === me || window.isAdmin) ? '<button class="qpill del" data-qa-del="' + i + '" data-aid="' + esc(a.id) + '" aria-label="حذف"><i class="fas fa-trash"></i></button>' : '') +
+                (a.uid !== me ? '<button class="qpill" data-qa-rpt="' + i + '" data-aid="' + esc(a.id) + '" aria-label="إبلاغ"><i class="fas fa-flag"></i></button>' : '') +
                 '</div><div class="qbody">' + esc(a.text) + '</div></div>').join('') +
                 (window.isRegistered
                     ? '<div class="areply"><textarea id="ans-' + i + '" rows="1" maxlength="2000" placeholder="اكتب إجابتك..."></textarea><button class="rbtn send" onclick="answerQ(' + i + ')" aria-label="إرسال"><i class="fas fa-paper-plane"></i></button></div>'
@@ -2823,12 +3150,22 @@ async function ewDraw3D(pts, tris) {
             } catch (e) { alert('تعذر نشر السؤال: ' + (e.code || e.message)); }
             btn.disabled = false;
         }
+        document.getElementById('qaList').addEventListener('click', ev => {
+            const delBtn = ev.target.closest('button[data-qa-del]');
+            if (delBtn) { delA(+delBtn.dataset.qaDel, delBtn.dataset.aid); return; }
+            const rptBtn = ev.target.closest('button[data-qa-rpt]');
+            if (rptBtn) { rptA(+rptBtn.dataset.qaRpt, rptBtn.dataset.aid); }
+        });
+        const _ansBusy = new Set();
         async function answerQ(i) {
-            if (!navigator.onLine) { alert('العملية دي محتاجة إنترنت.'); return; }
-            const t = document.getElementById('ans-' + i), text = t.value.trim();
+            if (!navigator.onLine) { uiAlert('العملية دي محتاجة إنترنت.'); return; }
+            if (_ansBusy.has(i)) return;
+            const t = document.getElementById('ans-' + i), text = (t && t.value || '').trim();
             if (!text) return;
+            _ansBusy.add(i);
             try { await window.Cloud.qa.answer(qaItems[i].id, text); qaItems[i].answers = (qaItems[i].answers || 0) + 1; qCount(i); await renderAns(i); }
-            catch (e) { alert('تعذر إرسال الإجابة: ' + (e.code || e.message)); }
+            catch (e) { uiAlert('تعذر إرسال الإجابة: ' + (e.code || e.message)); }
+            finally { _ansBusy.delete(i); }
         }
         async function delQ(i) {
             if (!navigator.onLine) { alert('العملية دي محتاجة إنترنت.'); return; }
@@ -2843,7 +3180,9 @@ async function ewDraw3D(pts, tris) {
         }
         const lbNum = x => {
             if (x === null || x === undefined || x === '') return null;
-            const t = String(x).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(',', '.').replace(/[−–]/g, '-').trim();
+            let t = normalizeDigits(x).trim();
+            if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+            else if (t.includes(',') && !t.includes('.')) t = t.replace(',', '.');
             return (t === '' || isNaN(+t)) ? null : +t;
         };
         const lbNorm = s => String(s).toLowerCase().replace(/[\s.\-_\/()]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
@@ -3085,14 +3424,43 @@ async function ewDraw3D(pts, tris) {
             lbStatus('تم تحميل ' + (p.type === 'long' ? p.long.length + ' صف.' : p.type === 'cross' ? p.cross.length + ' قطاع.' : p.grid.rows.length + ' صف و' + p.grid.cols.length + ' عمود.') + ' راجع الجدول، واكتب منسوب سطح الميزان في الخطوة ١ لو لسه، وبعدين اضغط احسب.');
         }
         function lbParseCSV(txt) {
-            const lines = txt.split(/\r?\n/), d = [',', ';', '\t'].map(c => [c, (lines[0] || '').split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
-            return lines.map(line => { const out = []; let cur = '', q = false; for (const ch of line) { if (ch === '"') q = !q; else if (ch === d && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; });
+            const firstLine = (txt.split(/\r?\n/)[0] || '');
+            const d = [',', ';', '\t'].map(c => [c, firstLine.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+            const rows = []; let row = [], cur = '', q = false;
+            for (let i = 0; i < txt.length; i++) {
+                const ch = txt[i];
+                if (q) {
+                    if (ch === '"' && txt[i + 1] === '"') { cur += '"'; i++; }
+                    else if (ch === '"') q = false;
+                    else cur += ch;
+                } else {
+                    if (ch === '"') q = true;
+                    else if (ch === d) { row.push(cur); cur = ''; }
+                    else if (ch === '\r' || ch === '\n') {
+                        if (ch === '\r' && txt[i + 1] === '\n') i++;
+                        row.push(cur); rows.push(row); row = []; cur = '';
+                    } else cur += ch;
+                }
+            }
+            if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+            return rows;
         }
         function lbLoadXLSX() {
-            return window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+            if (window.XLSX) return Promise.resolve();
+            if (lbLoadXLSX._p) return lbLoadXLSX._p;
+            lbLoadXLSX._p = new Promise((ok, no) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+                s.crossOrigin = 'anonymous';
+                s.onload = ok;
+                s.onerror = () => { lbLoadXLSX._p = null; s.remove(); no(); };
+                document.head.appendChild(s);
+            });
+            return lbLoadXLSX._p;
         }
         async function lbOnFile(input) {
             const f = input.files[0]; if (!f) return;
+            if (f.size > MAX_FILE_BYTES) { input.value = ''; return lbStatus('الملف كبير جداً (أقصى حجم 25 ميجا).', true); }
             lbStatus('جاري قراءة الملف...');
             try {
                 let raw;
@@ -3100,7 +3468,7 @@ async function ewDraw3D(pts, tris) {
                     await lbLoadXLSX();
                     const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
                     raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true });
-                } else raw = lbParseCSV(await f.text());
+                } else raw = lbParseCSV(await readTextSmart(f));
                 LB.raw = raw; LB.ai = false; lbApply(lbParseRaw(raw, LB.type === 'cross' ? 'cross' : null));
             } catch (e) { lbStatus('تعذر قراءة الملف. تأكد إنه Excel أو CSV (ولازم نت لقراءة Excel).', true); }
             input.value = '';
@@ -3125,8 +3493,8 @@ async function ewDraw3D(pts, tris) {
             } catch (e) { lbStatus(e instanceof SyntaxError ? 'الذكاء الاصطناعي رجّع رد مش مفهوم. جرّب صورة أوضح.' : (e.message || 'تعذرت القراءة. جرّب صورة أوضح.'), true); }
         }
         function lbDownload(name, rows) {
-            const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click();
+            const csv = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+            downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), name);
         }
         function lbTemplate(t) {
             const T = {
@@ -3176,6 +3544,7 @@ async function ewDraw3D(pts, tris) {
             for (let k = 0; k < rows.length; k++) {
                 const r = rows[k], bs = lbNum(r.bs), is = lbNum(r.is), fs = lbNum(r.fs);
                 const o = { pt: r.pt || String(k + 1), ch: lbNum(r.ch), bs, is, fs, hi: null, rl: null, kind: '', setup };
+                if (is !== null && (fs !== null || bs !== null)) { err = 'تعارض قراءات في الصف ' + (k + 1) + ': مينفعش تكتب IS مع FS أو BS في نفس الصف.'; break; }
                 if (is !== null) { o.rl = hi - is; o.kind = 'IS'; }
                 else if (fs !== null) {
                     o.rl = hi - fs; o.kind = bs !== null ? 'CP' : 'FS'; lastTP = o.rl;
@@ -3198,7 +3567,7 @@ async function ewDraw3D(pts, tris) {
             const r = lbComputeLong(LB.long, hi, bm);
             if (r.err) { lbStatus(r.err, true); lbEl('lbOut').innerHTML = ''; return; }
             const st = lbNum(LB.size.long.step), rows = r.rows;
-            const withCh = rows.filter(o => o.kind !== 'BM').every(o => o.ch !== null);
+            const withCh = rows.filter(o => o.kind !== 'BM' && o.kind !== 'BS').every(o => o.ch !== null);
             const pts = rows.filter(o => o.kind !== 'BS').map((o, i) => ({ o, i }));
             if (withCh && rows[0].kind === 'BM') { const f = rows.find(o => o.kind !== 'BM'); rows[0].ch = f ? f.ch : 0; }
             const xs = pts.map(({ o, i }) => withCh ? o.ch : (st !== null ? i * st : i)), ys = pts.map(({ o }) => o.rl);
@@ -3209,6 +3578,7 @@ async function ewDraw3D(pts, tris) {
             const areas = (design !== null && canArea) ? lbAreas(xs, ys, design) : null;
             Object.assign(r, { design, areas, withCh, xs, pts });
             LB.res = { type: 'long', r }; lbEl('lbOut').innerHTML = lbLongHTML(r);
+            if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-levelbook');
             lbEl('lbOut').scrollIntoView({ behavior: 'smooth' });
         }
         function lbLongHTML(r) {
@@ -3253,6 +3623,7 @@ async function ewDraw3D(pts, tris) {
             }
             LB.res = { type: 'cross', r: { secs, design, vc, vf, hi0 } };
             cxShow();
+            if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-levelbook');
             lbEl('lbOut').scrollIntoView({ behavior: 'smooth' });
         }
         function cxShow() {
@@ -3364,6 +3735,7 @@ async function ewDraw3D(pts, tris) {
         function gdSave() {
             const g = LB.g, k = g.sel; if (!k) return;
             const v = lbNum(lbEl('gdRead').value); let ord = lbNum(lbEl('gdOrd').value);
+            if (ord !== null && (!Number.isInteger(ord) || ord < 1)) return lbStatus('رقم التسلسل لازم يكون عدد صحيح موجب (1 أو أكثر).', true);
             if (v === null) delete g.nodes[k];
             else {
                 const nd = g.nodes[k] || (g.nodes[k] = { r: null, ord: null }); nd.r = v;
@@ -3389,7 +3761,7 @@ async function ewDraw3D(pts, tris) {
         function gdRun() {
             const r = gdCompute(LB.g, lbEl('lbKind').value, lbGetHI(), LB.setMode, lbV('lbSet'), lbNum(LB.size.grid.dx), lbNum(LB.size.grid.dy));
             if (r.err) { lbStatus(r.err, true); lbEl('lbOut').innerHTML = ''; return; }
-            LB.res = { type: 'grid', r }; gdShow(); lbEl('lbOut').scrollIntoView({ behavior: 'smooth' });
+            LB.res = { type: 'grid', r }; gdShow(); if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-levelbook'); lbEl('lbOut').scrollIntoView({ behavior: 'smooth' });
         }
         function gdShade(on) { LB.shade = on; gdShow(); }
         function gdShow() {
@@ -3432,7 +3804,7 @@ async function ewDraw3D(pts, tris) {
         const VD_CATS = ['ميزان', 'توتال ستيشن', 'GPS', 'رفع مساحي', 'حسابات', 'نصائح ميدانية'];
         let vdItems = [], vdCat = 'all', vdLiked = new Set(), vdSaved = new Set(), vdList = [], vdIdx = 0, vdObs = null, vdCmtI = null, vdLoaded = false;
         const vdEl = id => document.getElementById(id);
-        const vdThumb = id => 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+        const vdThumb = id => { const y = validYtId(id); return y ? 'https://i.ytimg.com/vi/' + y + '/hqdefault.jpg' : ''; };
         function vdParse(u) {
             const t = String(u || '').trim(), m = t.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|live\/)|[?&]v=)([\w-]{11})/);
             return m ? m[1] : (/^[\w-]{11}$/.test(t) ? t : null);
@@ -3453,10 +3825,14 @@ async function ewDraw3D(pts, tris) {
                 if (window.isRegistered) { const r = await Promise.all([window.Cloud.vid.myLikes(), window.Cloud.vid.mySaved()]); vdLiked = r[0]; vdSaved = r[1]; } else { vdLiked = new Set(); vdSaved = new Set(); }
             } catch (e) { return msg('fa-exclamation-circle', 'تعذر تحميل الفيديوهات.'); }
             vdLoaded = true;
-            vdEl('vdCats').innerHTML = [['all', 'الكل'], ['saved', 'المحفوظ']].concat(VD_CATS.map(c => [c, c])).map(c => '<button class="' + (vdCat === c[0] ? 'on' : '') + '" onclick="vdSetCat(\'' + c[0] + '\')">' + esc(c[1]) + '</button>').join('');
+            vdEl('vdCats').innerHTML = [['all', 'الكل'], ['saved', 'المحفوظ']].concat(VD_CATS.map(c => [c, c])).map(c => '<button data-cat="' + esc(c[0]) + '" class="' + (vdCat === c[0] ? 'on' : '') + '">' + esc(c[1]) + '</button>').join('');
             vdPaint();
         }
-        function vdSetCat(c) { vdCat = c; vdEl('vdCats').querySelectorAll('button').forEach(b => b.className = b.textContent === (c === 'all' ? 'الكل' : c === 'saved' ? 'المحفوظ' : c) ? 'on' : ''); vdPaint(); }
+        vdEl('vdCats').addEventListener('click', ev => {
+            const b = ev.target.closest('button[data-cat]');
+            if (b) vdSetCat(b.dataset.cat);
+        });
+        function vdSetCat(c) { vdCat = c; vdEl('vdCats').querySelectorAll('button').forEach(b => b.className = b.dataset.cat === c ? 'on' : ''); vdPaint(); }
         function vdFiltered() {
             const q = vdEl('vdSearch').value.trim().toLowerCase();
             return vdItems.filter(v => (vdCat === 'all' || (vdCat === 'saved' ? vdSaved.has(v.id) : v.cat === vdCat)) && (!q || String(v.title).toLowerCase().includes(q)));
@@ -3464,12 +3840,24 @@ async function ewDraw3D(pts, tris) {
         function vdPaint() {
             const list = vdFiltered(), grid = vdEl('vdGrid');
             if (!list.length) { grid.innerHTML = '<div class="qempty" style="grid-column:1/-1"><i class="fas fa-play-circle"></i>' + (vdItems.length ? 'مفيش نتائج هنا.' : (window.isAdmin ? 'أضف أول فيديو من الزرار فوق.' : 'لسه مفيش فيديوهات. قريباً!')) + '</div>'; return; }
-            grid.innerHTML = list.map((v, i) => '<div class="vd-card" onclick="vdOpen(' + i + ')"><img loading="lazy" src="' + vdThumb(esc(v.ytId)) + '" alt=""><span class="vd-m">' + esc(v.cat || '') + '</span><span class="vd-p"><i class="fas fa-play"></i></span>' +
-                (window.isAdmin ? '<button class="vd-x" onclick="event.stopPropagation(); vdDelete(\'' + esc(v.id) + '\')" aria-label="حذف"><i class="fas fa-trash"></i></button>' : '') +
+            grid.innerHTML = list.map((v, i) => '<div class="vd-card" role="button" tabindex="0" data-vd-open="' + i + '"><img loading="lazy" src="' + esc(vdThumb(v.ytId)) + '" alt=""><span class="vd-m">' + esc(v.cat || '') + '</span><span class="vd-p"><i class="fas fa-play"></i></span>' +
+                (window.isAdmin ? '<button class="vd-x" data-vd-del="' + esc(v.id) + '" aria-label="حذف"><i class="fas fa-trash"></i></button>' : '') +
                 '<div class="vd-t">' + esc(v.title) + '</div></div>').join('');
         }
+        vdEl('vdGrid').addEventListener('click', ev => {
+            const del = ev.target.closest('button[data-vd-del]');
+            if (del) { ev.stopPropagation(); vdDelete(del.dataset.vdDel); return; }
+            const card = ev.target.closest('.vd-card[data-vd-open]');
+            if (card) vdOpen(+card.dataset.vdOpen);
+        });
+        vdEl('vdGrid').addEventListener('keydown', ev => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+                const card = ev.target.closest('.vd-card[data-vd-open]');
+                if (card) { ev.preventDefault(); vdOpen(+card.dataset.vdOpen); }
+            }
+        });
         function vdSlideHTML(v, i) {
-            return '<div class="vv-slide" data-i="' + i + '"><img class="vv-thumb" src="' + vdThumb(esc(v.ytId)) + '" alt=""><div class="vv-info"><b>' + esc(v.title) + '</b><span class="vv-tag">' + esc(v.cat || 'مساحة') + '</span></div>' +
+            return '<div class="vv-slide" data-i="' + i + '"><img class="vv-thumb" src="' + esc(vdThumb(v.ytId)) + '" alt=""><div class="vv-info"><b>' + esc(v.title) + '</b><span class="vv-tag">' + esc(v.cat || 'مساحة') + '</span></div>' +
                 '<div class="vv-acts"><button class="vv-act lk' + (vdLiked.has(v.id) ? ' on' : '') + '" onclick="vdLike(' + i + ')"><i class="fas fa-heart"></i><span>' + (v.likes || 0) + '</span></button>' +
                 '<button class="vv-act" onclick="vdCmt(' + i + ')"><i class="fas fa-comment-dots"></i><span id="vc-' + i + '">' + (v.comments || 0) + '</span></button>' +
                 '<button class="vv-act sv' + (vdSaved.has(v.id) ? ' on' : '') + '" onclick="vdSave(' + i + ')"><i class="fas fa-bookmark"></i><span>حفظ</span></button>' +
@@ -3489,31 +3877,39 @@ async function ewDraw3D(pts, tris) {
         function vdActivate(sl) {
             vdEl('vdFeed').querySelectorAll('iframe').forEach(f => f.remove());
             const i = +sl.dataset.i, v = vdList[i]; vdIdx = i;
+            const yid = validYtId(v.ytId);
+            if (!yid) return;
             const f = document.createElement('iframe');
-            f.src = 'https://www.youtube-nocookie.com/embed/' + v.ytId + '?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=' + v.ytId;
+            f.src = 'https://www.youtube-nocookie.com/embed/' + yid + '?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=' + yid;
             f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = v.title;
             sl.insertBefore(f, sl.querySelector('.vv-info'));
         }
         function vdStep(d) { const feed = vdEl('vdFeed'); feed.scrollTo({ top: Math.max(0, Math.min(vdList.length - 1, vdIdx + d)) * feed.clientHeight, behavior: 'smooth' }); }
         function vdClose() { vdEl('vdViewer').hidden = true; vdEl('vdFeed').innerHTML = ''; document.body.style.overflow = ''; if (vdObs) vdObs.disconnect(); }
         function vdNeedLogin() { if (window.isRegistered) return false; vdClose(); showGate(); return true; }
+        const _vdLikeBusy = new Set(), _vdSaveBusy = new Set();
         async function vdLike(i) {
             if (vdNeedLogin()) return;
-            const v = vdList[i], on = !vdLiked.has(v.id), b = vdEl('vdFeed').querySelectorAll('.vv-slide')[i].querySelector('.lk');
+            const v = vdList[i]; if (!v || _vdLikeBusy.has(v.id)) return;
+            const on = !vdLiked.has(v.id), b = vdEl('vdFeed').querySelectorAll('.vv-slide')[i].querySelector('.lk');
             const apply = x => { x ? vdLiked.add(v.id) : vdLiked.delete(v.id); v.likes = Math.max(0, (v.likes || 0) + (x ? 1 : -1)); b.className = 'vv-act lk' + (x ? ' on' : ''); b.querySelector('span').textContent = v.likes; };
-            apply(on);
-            try { await window.Cloud.vid.like(v.id, on); } catch (e) { apply(!on); alert('تعذر تسجيل الإعجاب.'); }
+            _vdLikeBusy.add(v.id); apply(on);
+            try { await window.Cloud.vid.like(v.id, on); } catch (e) { apply(!on); uiAlert('تعذر تسجيل الإعجاب.'); }
+            finally { _vdLikeBusy.delete(v.id); }
         }
         async function vdSave(i) {
             if (vdNeedLogin()) return;
-            const v = vdList[i], on = !vdSaved.has(v.id), b = vdEl('vdFeed').querySelectorAll('.vv-slide')[i].querySelector('.sv');
+            const v = vdList[i]; if (!v || _vdSaveBusy.has(v.id)) return;
+            const on = !vdSaved.has(v.id), b = vdEl('vdFeed').querySelectorAll('.vv-slide')[i].querySelector('.sv');
             const apply = x => { x ? vdSaved.add(v.id) : vdSaved.delete(v.id); b.className = 'vv-act sv' + (x ? ' on' : ''); };
-            apply(on);
-            try { await window.Cloud.vid.save(v.id, on); if (on) appToast('اتحفظ الفيديو ✓'); } catch (e) { apply(!on); alert('تعذر الحفظ.'); }
+            _vdSaveBusy.add(v.id); apply(on);
+            try { await window.Cloud.vid.save(v.id, on); if (on) appToast('اتحفظ الفيديو ✓'); } catch (e) { apply(!on); uiAlert('تعذر الحفظ.'); }
+            finally { _vdSaveBusy.delete(v.id); }
         }
         async function vdShare(i) {
-            const v = vdList[i], url = location.origin + '/?v=' + v.id;
-            try { if (navigator.share) { await navigator.share({ title: v.title, text: v.title + ' - الربيع للمساحة', url }); return; } } catch (e) { return; }
+            const v = vdList[i], url = location.origin + '/?v=' + encodeURIComponent(v.id);
+            try { if (navigator.share) { await navigator.share({ title: v.title, text: v.title + ' - الربيع للمساحة', url }); return; } }
+            catch (e) { if (e && e.name === 'AbortError') return; }
             try { await navigator.clipboard.writeText(url); appToast('اتنسخ رابط الفيديو ✓'); } catch (e) { prompt('انسخ الرابط:', url); }
         }
         function vdCmtClose() { vdEl('vdCmtSheet').hidden = true; }
@@ -3533,14 +3929,24 @@ async function ewDraw3D(pts, tris) {
             const me = window.currentUser && window.currentUser.uid;
             vdEl('vdCmtTitle').textContent = 'التعليقات (' + list.length + ')';
             box.innerHTML = list.length ? list.map(c => '<div class="acard"><div class="qhead">' + avHtml(c.name, c.photo) + '<div class="who"><strong>' + esc(c.name) + '</strong><small>' + esc(ago(c.at)) + '</small></div>' +
-                ((c.uid === me || window.isAdmin) ? '<button class="qpill del" onclick="vdCmtDel(\'' + esc(c.id) + '\')" aria-label="حذف"><i class="fas fa-trash"></i></button>' : '') + (c.uid !== me ? '<button class="qpill" onclick="rptCmt(\'' + esc(c.id) + '\')" aria-label="إبلاغ"><i class="fas fa-flag"></i></button>' : '') + '</div><div class="qbody">' + esc(c.text) + '</div></div>').join('')
+                ((c.uid === me || window.isAdmin) ? '<button class="qpill del" data-cmt-del="' + esc(c.id) + '" aria-label="حذف"><i class="fas fa-trash"></i></button>' : '') + (c.uid !== me ? '<button class="qpill" data-cmt-rpt="' + esc(c.id) + '" aria-label="إبلاغ"><i class="fas fa-flag"></i></button>' : '') + '</div><div class="qbody">' + esc(c.text) + '</div></div>').join('')
                 : '<div class="qempty"><i class="fas fa-comments"></i>مفيش تعليقات لسه.</div>';
         }
+        vdEl('vdCmtList').addEventListener('click', ev => {
+            const d = ev.target.closest('button[data-cmt-del]');
+            if (d) { vdCmtDel(d.dataset.cmtDel); return; }
+            const r = ev.target.closest('button[data-cmt-rpt]');
+            if (r) { rptCmt(r.dataset.cmtRpt); }
+        });
         function vdCmtCount(v, i) { const e = vdEl('vc-' + i); if (e) e.textContent = v.comments || 0; }
+        let _vdCmtBusy = false;
         async function vdCmtSend() {
-            if (!navigator.onLine) return alert('العملية دي محتاجة إنترنت.');
-            const t = vdEl('vdCmtText'), text = t.value.trim(), v = vdList[vdCmtI]; if (!text) return;
-            try { await window.Cloud.vid.comment(v.id, text); t.value = ''; v.comments = (v.comments || 0) + 1; vdCmtCount(v, vdCmtI); await vdCmtLoad(); } catch (e) { alert('تعذر إرسال التعليق.'); }
+            if (!navigator.onLine) return uiAlert('العملية دي محتاجة إنترنت.');
+            if (_vdCmtBusy) return;
+            const t = vdEl('vdCmtText'), text = (t && t.value || '').trim(), v = vdList[vdCmtI]; if (!text || !v) return;
+            _vdCmtBusy = true;
+            try { await window.Cloud.vid.comment(v.id, text); t.value = ''; v.comments = (v.comments || 0) + 1; vdCmtCount(v, vdCmtI); await vdCmtLoad(); } catch (e) { uiAlert('تعذر إرسال التعليق.'); }
+            finally { _vdCmtBusy = false; }
         }
         async function vdCmtDel(cid) {
             if (!confirm('تمسح التعليق ده؟')) return;
@@ -3627,11 +4033,20 @@ async function ewDraw3D(pts, tris) {
         paintAuth(null);
     </script>
     <script>
-        function appToast(text, label, fn) {
-            const t = document.getElementById('appToast'); t.innerHTML = '<span></span>'; t.firstChild.textContent = text;
+        function appToast(text, label, fn, isErr) {
+            const t = document.getElementById('appToast');
+            if (!t) return;
+            clearTimeout(appToast._t);
+            t.className = 'toast' + (isErr ? ' err' : '');
+            t.innerHTML = '<span></span>';
+            t.firstChild.textContent = text;
             if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; t.appendChild(b); }
-            t.hidden = false; setTimeout(() => { t.hidden = true; }, label ? 12000 : 6000);
+            t.hidden = false;
+            appToast._t = setTimeout(() => { t.hidden = true; }, label ? 12000 : (isErr ? 5000 : 6000));
         }
+        document.addEventListener('keydown', ev => {
+            if (ev.key === 'Escape' && typeof closeTopOverlay === 'function') closeTopOverlay();
+        });
         function netUI() { document.getElementById('offBar').hidden = navigator.onLine; }
         async function flushLocal() {
             if (!(window.Cloud && window.isRegistered && navigator.onLine)) return;
@@ -3717,7 +4132,6 @@ async function ewDraw3D(pts, tris) {
                         }
                     }
                 };
-                const vdr = k => F.collection(db, 'videos', k);
                 window.Cloud.vid = {
                     async list() { const s = await F.getDocs(F.query(F.collection(db, 'videos'), F.orderBy('at', 'desc'), F.limit(100))); return s.docs.map(d => ({ id: d.id, ...d.data() })); },
                     async myLikes() { const s = await F.getDocs(F.collection(db, 'users', auth.currentUser.uid, 'vlikes')); return new Set(s.docs.map(d => d.id)); },
@@ -3785,7 +4199,7 @@ async function ewDraw3D(pts, tris) {
         <div class="sheet-p vd-form">
             <div class="sheet-h"><h3>إضافة فيديو</h3><button class="sheet-x" onclick="vdAddClose()" aria-label="إغلاق"><i class="fas fa-times"></i></button></div>
             <p class="ai-note">الصق رابط الفيديو من يوتيوب (عادي أو Shorts).</p>
-            <input id="vdUrl" placeholder="رابط يوتيوب" dir="ltr" onchange="vdFillTitle()">
+            <input id="vdUrl" placeholder="رابط يوتيوب" dir="ltr" maxlength="300" onchange="vdFillTitle()">
             <input id="vdTitle" placeholder="عنوان الفيديو" maxlength="150">
             <select id="vdCat"></select>
             <button class="btn-calc" id="vdSaveBtn" onclick="vdSaveNew()">نشر الفيديو</button>
