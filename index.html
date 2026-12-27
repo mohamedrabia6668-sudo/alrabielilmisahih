@@ -1426,14 +1426,16 @@ function ucSwap() {
 <div id="tab-earth" class="section">
 <div class="card">
 <h2><i class="fas fa-mountain"></i> حصر الحفر والردم 3D</h2>
-<p class="ai-note">١- ارفع الشيت &nbsp; ٢- اكتب منسوب التصميم &nbsp; ٣- اضغط احسب</p>
+<p class="ai-note">١- شيت الأرض الطبيعية &nbsp; ٢- شيت المنسوب المطلوب &nbsp; ٣- اضغط احسب</p>
 <div class="form-grid">
-<div class="form-group full-width"><label>ملف النقاط (Excel أو CSV أو TXT):</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this)"></div>
+<div class="form-group full-width"><label>١) شيت الأرض الطبيعية (Excel أو CSV أو TXT):</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this)"></div>
 <div class="form-group full-width"><label>ترتيب الأعمدة في الملف:</label><select id="ew_order">
 <option value="en">رقم النقطة ، شرق ، شمال ، منسوب</option>
 <option value="ne">رقم النقطة ، شمال ، شرق ، منسوب (ملف Civil 3D نوع PNEZD)</option></select></div>
-<div class="form-group full-width"><label>النقاط (تظهر هنا، أو اكتبها بإيدك):</label><textarea id="ew_pts" rows="7" dir="ltr" style="width:100%" placeholder="1  659989.77  812712.29  668.40"></textarea></div>
-<div class="form-group full-width"><label>منسوب التصميم:</label><input type="number" id="ew_design" step="any" inputmode="decimal"></div>
+<div class="form-group full-width"><label>نقاط الأرض الطبيعية:</label><textarea id="ew_pts" rows="7" dir="ltr" style="width:100%" placeholder="1  659989.77  812712.29  668.40"></textarea></div>
+<div class="form-group full-width" data-m="xyz"><label>٢) شيت المنسوب المطلوب (التصميم):</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this, 'ew_pts2')"></div>
+<div class="form-group full-width" data-m="xyz"><label>نقاط التصميم (رقم، شرق، شمال، منسوب) أو (رقم، منسوب):</label><textarea id="ew_pts2" rows="5" dir="ltr" style="width:100%"></textarea></div>
+<div class="form-group full-width"><label>أو منسوب تصميم ثابت (لو مفيش شيت تصميم):</label><input type="number" id="ew_design" step="any" inputmode="decimal"></div>
 </div>
 <div class="form-grid">
 <div class="form-group"><label>طريقة الحساب:</label><select id="ew_method">
@@ -1480,17 +1482,17 @@ function ewLoad(src) {
     }));
 }
 
-async function ewFile(input) {
+async function ewFile(input, target = 'ew_pts') {
     const f = input.files[0];
     if (!f) return;
     if (f.size > MAX_FILE_BYTES) { input.value = ''; return uiAlert('الملف كبير جداً (أقصى حجم 25 ميجا).'); }
     try {
-        if (/\.(csv|txt)$/i.test(f.name)) document.getElementById('ew_pts').value = await readTextSmart(f);
+        if (/\.(csv|txt)$/i.test(f.name)) document.getElementById(target).value = await readTextSmart(f);
         else {
             await lbLoadXLSX();
             const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
             const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true });
-            document.getElementById('ew_pts').value = rows.map(r => Array.from(r, v => String(v ?? '').trim().replace(/[\s,;]+/g, '_') || (document.getElementById('ew_mode').value === 'grid' ? '-' : '')).join('\t')).join('\n');
+            document.getElementById(target).value = rows.map(r => Array.from(r, v => String(v ?? '').trim().replace(/[\s,;]+/g, '_') || (document.getElementById('ew_mode').value === 'grid' ? '-' : '')).join('\t')).join('\n');
         }
     } catch (e) { alert('تعذر قراءة الملف.'); }
 }
@@ -1587,6 +1589,70 @@ function ewLatLon(x, y, sys) {
 
 let ewSurface = null, ewReport = null;
 
+// منسوب السطح عند نقطة (NaN لو برا السطح)
+function ewZAt(list, tris, p) {
+    for (const ids of tris) {
+        const [a, b, c] = ids.map(j => list[j]);
+        const A = (b.e-a.e)*(c.n-a.n) - (c.e-a.e)*(b.n-a.n);
+        const u = ((b.e-p.e)*(c.n-p.n) - (c.e-p.e)*(b.n-p.n)) / A, v = ((c.e-p.e)*(a.n-p.n) - (a.e-p.e)*(c.n-p.n)) / A;
+        if (u >= -1e-7 && v >= -1e-7 && u + v <= 1 + 1e-7) return u*a.z + v*b.z + (1-u-v)*c.z;
+    }
+    return NaN;
+}
+
+// تقاطع مثلثات الأرض مع مثلثات التصميم، علشان الفرق يتحسب بالظبط بين السطحين
+function ewComposite(g, gTris, ds, dTris) {
+    const e0 = g[0].e, n0 = g[0].n;
+    const local = (list, ids) => {
+        const t = ids.map(j => ({ x: list[j].e - e0, y: list[j].n - n0, z: list[j].z }));
+        const [a, b, c] = t;
+        if ((b.x-a.x)*(c.y-a.y) - (c.x-a.x)*(b.y-a.y) < 0) t.reverse();
+        t.box = [Math.min(a.x,b.x,c.x), Math.max(a.x,b.x,c.x), Math.min(a.y,b.y,c.y), Math.max(a.y,b.y,c.y)];
+        return t;
+    };
+    const height = ([a, b, c], p) => {
+        const A = (b.x-a.x)*(c.y-a.y) - (c.x-a.x)*(b.y-a.y);
+        const u = ((b.x-p.x)*(c.y-p.y) - (c.x-p.x)*(b.y-p.y)) / A, v = ((c.x-p.x)*(a.y-p.y) - (a.x-p.x)*(c.y-p.y)) / A;
+        return u*a.z + v*b.z + (1-u-v)*c.z;
+    };
+    const area = q => Math.abs(q.reduce((s, p, i) => { const r = q[(i+1) % q.length]; return s + p.x*r.y - r.x*p.y; }, 0)) / 2;
+    const names = new Map(g.map(p => [(p.e-e0).toFixed(4) + ',' + (p.n-n0).toFixed(4), p.name]));
+    const pts = [], tris = [], index = new Map(), D = dTris.map(ids => local(ds, ids));
+    let total = 0, covered = 0;
+    gTris.forEach(ids => {
+        const G = local(g, ids);
+        total += area(G);
+        D.forEach(T => {
+            if (G.box[1] <= T.box[0] || G.box[0] >= T.box[1] || G.box[3] <= T.box[2] || G.box[2] >= T.box[3]) return;
+            let poly = [...G];
+            for (let i = 0; i < 3 && poly.length; i++) {
+                const a = T[i], b = T[(i+1) % 3];
+                const side = p => (b.x-a.x)*(p.y-a.y) - (b.y-a.y)*(p.x-a.x);
+                const next = [];
+                poly.forEach((p, j) => {
+                    const q = poly[(j+1) % poly.length], sp = side(p), sq = side(q);
+                    if (sp >= 0) next.push(p);
+                    if (sp * sq < 0) { const r = sp / (sp - sq); next.push({ x: p.x + r*(q.x-p.x), y: p.y + r*(q.y-p.y) }); }
+                });
+                poly = next;
+            }
+            if (poly.length < 3 || area(poly) < 1e-6) return;
+            covered += area(poly);
+            const v = poly.map(p => {
+                const key = p.x.toFixed(4) + ',' + p.y.toFixed(4);
+                if (!index.has(key)) {
+                    const z = height(G, p);
+                    index.set(key, pts.push({ name: names.get(key) || '', e: p.x + e0, n: p.y + n0, z, d: z - height(T, p) }) - 1);
+                }
+                return index.get(key);
+            });
+            for (let i = 1; i + 1 < v.length; i++)
+                if (area([poly[0], poly[i], poly[i+1]]) > 1e-6) tris.push([v[0], v[i], v[i+1]]);
+        });
+    });
+    return { pts, tris, total, covered };
+}
+
 // مساحة الحفر على خط طوله L ومنسوبه بيتغير من a إلى b
 function ewLine(L, a, b) {
     if (a >= 0 && b >= 0) return L * (a + b) / 2;
@@ -1679,7 +1745,7 @@ async function ewDownload() {
     if (type === 'pdf') return exportElementToPDF('printEarth', 'حصر_الحفر_والردم');
     let blob, name = 'حصر_الحفر_والردم.' + type;
     const points = r.pts.length && r.pts[0].name !== undefined
-        ? r.pts.map(p => [p.name, p.e.toFixed(4), p.n.toFixed(4), p.z.toFixed(3), (p.z - p.d).toFixed(3)]) : [];
+        ? r.pts.map(p => [p.name, p.e.toFixed(4), p.n.toFixed(4), p.z.toFixed(3), Number.isFinite(p.d) ? (p.z - p.d).toFixed(3) : '']) : [];
     if (type === 'xlsx') {
         try { await lbLoadXLSX(); } catch (e) { return alert('محتاج إنترنت لملف Excel.'); }
         const wb = XLSX.utils.book_new();
@@ -1687,6 +1753,7 @@ async function ewDownload() {
         const sheet = (title, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(num(rows)), title);
         sheet('الملخص', r.summary);
         if (r.detail.length) sheet('التفاصيل', r.detail);
+        if (r.design.length) sheet('التصميم', [['النقطة', 'شرق', 'شمال', 'منسوب'], ...r.design.map(p => [p.name, p.e.toFixed(4), p.n.toFixed(4), p.z.toFixed(3)])]);
         if (points.length) sheet('النقاط', [['النقطة', 'شرق', 'شمال', 'أرض', 'تصميم'], ...points]);
         blob = new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]);
     } else if (type === 'pnezd') {
@@ -1720,7 +1787,7 @@ async function ewRun() {
     const box = document.getElementById('ew_result'), mode = get('ew_mode'), text = get('ew_pts');
     const design = parseFloat(get('ew_design'));
     // ملفات PNEZD: نبدل الشمال مع الشرق بدقة بدون لمس رقم النقطة (حتى لو رقم النقطة ≥ 1000)
-    const xyzText = get('ew_order') === 'ne' ? ewTokens(text).map(t => {
+    const swap = text => get('ew_order') === 'ne' ? ewTokens(text).map(t => {
         const nums = t.map(ewNum);
         const sysChoice = get('ew_sys');
         let k = -1;
@@ -1738,6 +1805,8 @@ async function ewRun() {
         if (k >= 0 && k + 1 < t.length) [t[k], t[k+1]] = [t[k+1], t[k]];
         return t.join(' ');
     }).join('\n') : text;
+    const xyzText = swap(text), text2 = mode === 'xyz' ? get('ew_pts2').trim() : '';
+    let two = null;
     let pts = [], tris = [], notes = [], sys = 'local', cut = 0, fill = 0, area = 0;
     document.getElementById('ew_map').style.display = 'none';
     document.getElementById('ew_3d').style.display = 'none';
@@ -1748,24 +1817,54 @@ async function ewRun() {
         sys = get('ew_sys');
         const auto = sys === 'auto';
         if (auto) sys = ewGuess(ewTokens(xyzText));
-        const useColDesign = !!document.getElementById('ew_has_design')?.checked;
-        const res = ewParse(xyzText, design, sys, useColDesign);
+        const useColDesign = !text2 && !!document.getElementById('ew_has_design')?.checked;
+        const res = ewParse(xyzText, text2 ? 0 : design, sys, useColDesign);
         pts = res.pts;
         if (pts.length < 3) return uiAlert(res.noZ >= 3
             ? 'الملف فيه إحداثيات بس مفيهوش مناسيب. ضيف عمود رابع فيه منسوب الأرض لكل نقطة.'
             : !Number.isFinite(design) ? 'اكتب منسوب التصميم.' : 'محتاج 3 نقاط صحيحة على الأقل (شرق وشمال ومنسوب).');
         if (res.skipped + res.noZ) notes.push((res.skipped + res.noZ) + ' سطر متحسبش (عنوان أو بيانات ناقصة أو نقطة مكررة).');
-        if (res.col4Ignored) notes.push('تم استخدام منسوب التصميم العام وتجاهل العمود بعد المنسوب في ' + res.col4Ignored + ' نقطة. لو كان العمود ده هو منسوب تصميم فعّله من «إعدادات إضافية».');
+        if (!text2 && res.col4Ignored) notes.push('تم استخدام منسوب التصميم العام وتجاهل العمود بعد المنسوب في ' + res.col4Ignored + ' نقطة. لو كان العمود ده هو منسوب تصميم فعّله من «إعدادات إضافية».');
         if (auto && sys !== 'local') notes.push('النظام اتحدد تلقائي: ' + { u36: 'UTM 36N', red: 'ETM الأحمر', geo: 'خط عرض وطول' }[sys] + '. لو غلط اختاره من القائمة واحسب تاني.');
         try { await ewLoad('https://cdn.jsdelivr.net/npm/delaunator@5.0.1/delaunator.min.js'); }
         catch (e) { return alert('محتاج إنترنت للحساب.'); }
-        const e0 = pts[0].e, n0 = pts[0].n;
-        const t = Delaunator.from(pts.map(p => [p.e - e0, p.n - n0])).triangles;
         const max = parseFloat(get('ew_max')) || Infinity;
-        for (let i = 0; i < t.length; i += 3) {
-            const ids = [t[i], t[i+1], t[i+2]], [a, b, c] = ids.map(j => pts[j]);
-            if (![[a,b],[b,c],[c,a]].some(([x, y]) => Math.hypot(x.e-y.e, x.n-y.n) > max)) tris.push(ids);
-        }
+        const tin = list => {
+            const e0 = list[0].e, n0 = list[0].n, out = [];
+            const t = Delaunator.from(list.map(p => [p.e - e0, p.n - n0])).triangles;
+            for (let i = 0; i < t.length; i += 3) {
+                const ids = [t[i], t[i+1], t[i+2]], [a, b, c] = ids.map(j => list[j]);
+                if (![[a,b],[b,c],[c,a]].some(([x, y]) => Math.hypot(x.e-y.e, x.n-y.n) > max)) out.push(ids);
+            }
+            return out;
+        };
+        tris = tin(pts);
+        if (text2) {
+            const rows = ewTokens(text2);
+            const byName = rows.every(t => t.length <= 2);
+            let ds, missing = 0;
+            if (byName) {
+                // شيت فيه رقم النقطة ومنسوبها المطلوب بس
+                const z = new Map(rows.map(t => [t[0], ewNum(t[1])]));
+                ds = pts.filter(p => Number.isFinite(z.get(p.name))).map(p => ({ ...p, z: z.get(p.name) }));
+                missing = pts.length - ds.length;
+            } else {
+                const r2 = ewParse(swap(text2), 0, sys, false);
+                ds = r2.pts;
+                if (r2.skipped + r2.noZ) notes.push('شيت التصميم: ' + (r2.skipped + r2.noZ) + ' سطر متحسبش.');
+                // الجغرافي لازم الشيتين يتقاسوا من نفس نقطة الأصل
+                if (sys === 'geo') ds.forEach(p => { p.e = (p.ll[1] - pts.geo.lon0) * pts.geo.mx; p.n = (p.ll[0] - pts.geo.lat0) * pts.geo.my; });
+            }
+            if (ds.length < 3) return uiAlert('شيت التصميم محتاج 3 نقاط صحيحة على الأقل، وأرقام النقط تطابق الأرض لو مفيهوش إحداثيات.');
+            if (missing) notes.push(missing + ' نقطة أرض ملهاش منسوب في شيت التصميم.');
+            const dt = tin(ds);
+            const comp = ewComposite(pts, tris, ds, dt);
+            if (!comp.tris.length) return uiAlert('الشيتين مش متداخلين. راجع الإحداثيات ونظامها وترتيب الأعمدة.');
+            if (comp.covered < comp.total * 0.999) notes.push('التصميم مغطي ' + (comp.covered / comp.total * 100).toFixed(1) + '% بس من مساحة الأرض، والحصر على الجزء المشترك.');
+            two = { ground: pts.map(p => ({ ...p, d: p.z - ewZAt(ds, dt, p) })), design: ds };
+            comp.pts.geo = pts.geo;
+            pts = comp.pts; tris = comp.tris;
+        } else if (!Number.isFinite(design) && !useColDesign) return uiAlert('ارفع شيت التصميم أو اكتب منسوب تصميم ثابت.');
     } else if (mode === 'grid') {
         const dx = parseFloat(get('ew_dx')), dy = parseFloat(get('ew_dy'));
         if (!(dx > 0 && dy > 0)) return alert('اكتب المسافة بين الأعمدة والصفوف.');
@@ -1792,7 +1891,7 @@ async function ewRun() {
         label = { tin: 'المثلثات TIN', grid: 'المربعات ' + step + ' م', secE: 'قطاعات شرق كل ' + step + ' م', secN: 'قطاعات شمال كل ' + step + ' م' }[method];
         if (method === 'grid') notes.push('المربعات بتحسب المربعات الكاملة بس، فالمساحة ممكن تقل عن مساحة الموقع عند الأطراف.');
     }
-    ewReport = { detail, pts: mode === 'area' ? [] : pts, summary: [['البند', 'القيمة'], ['الطريقة', label], ['حجم الحفر م3', cut.toFixed(2)],
+    ewReport = { detail, design: two ? two.design : [], pts: mode === 'area' ? [] : two ? two.ground : pts, summary: [['البند', 'القيمة'], ['الطريقة', label], ['حجم الحفر م3', cut.toFixed(2)],
         ['حجم الردم م3', fill.toFixed(2)], ['الصافي حفر ناقص ردم م3', (cut - fill).toFixed(2)], ['المساحة م2', area.toFixed(2)]] };
 
     box.innerHTML = `<div id="printEarth"><table id="exportEarth">
@@ -1802,7 +1901,7 @@ async function ewRun() {
         <tr><td>حجم الردم (م³)</td><td>${fill.toFixed(2)}</td></tr>
         <tr><td>الصافي: حفر - ردم (م³)</td><td dir="ltr">${(cut - fill).toFixed(2)}</td></tr>
         <tr><td>المساحة الأفقية (م²)</td><td>${area.toFixed(2)}</td></tr>
-        <tr><td>عدد النقاط</td><td>${pts.length}</td></tr></table></div>
+        <tr><td>عدد النقاط</td><td>${two ? two.ground.length + ' أرض / ' + two.design.length + ' تصميم' : pts.length}</td></tr></table></div>
         ${notes.map(n => `<p>${n}</p>`).join('')}
         <label>نزّل الشيت بصيغة:</label><select id="ew_format">
         <option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="txt">نص بفاصل Tab (.txt)</option>
@@ -1873,7 +1972,7 @@ async function ewDrawMap(pts, tris, sys) {
             L.polygon(ewClip(tri, sign).map(ll), { color: '#fff', weight: 0.5, fillColor: color, fillOpacity: 0.5 }).addTo(ewMap);
         });
     });
-    pts.forEach(p => L.circleMarker(ll(p), { radius: 3, color: '#ffeb3b' })
+    pts.filter(p => p.name).forEach(p => L.circleMarker(ll(p), { radius: 3, color: '#ffeb3b' })
         .bindPopup(`${esc(p.name)}<br>Z = ${p.z.toFixed(3)}<br>${p.d > 0 ? 'حفر' : 'ردم'} ${Math.abs(p.d).toFixed(3)}`).addTo(ewMap));
 }
 
