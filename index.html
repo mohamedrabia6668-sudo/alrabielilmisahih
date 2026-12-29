@@ -1426,12 +1426,18 @@ function ucSwap() {
 <div id="tab-earth" class="section">
 <div class="card">
 <h2><i class="fas fa-mountain"></i> حصر الحفر والردم 3D</h2>
-<p class="ai-note">١- شيت الأرض الطبيعية &nbsp; ٢- شيت المنسوب المطلوب &nbsp; ٣- اضغط احسب</p>
+<p class="ai-note">١- شيت الأرض الطبيعية<br>٢- شيت المنسوب المطلوب<br>٣- اضغط احسب</p>
 <div class="form-grid">
 <div class="form-group full-width"><label>١) شيت الأرض الطبيعية (Excel أو CSV أو TXT):</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this)"></div>
 <div class="form-group full-width"><label>ترتيب الأعمدة في الملف:</label><select id="ew_order">
-<option value="en">رقم النقطة ، شرق ، شمال ، منسوب</option>
-<option value="ne">رقم النقطة ، شمال ، شرق ، منسوب (ملف Civil 3D نوع PNEZD)</option></select></div>
+<option value="PENZD">PENZD: رقم، شرق، شمال، منسوب، وصف</option>
+<option value="PNEZD">PNEZD: رقم، شمال، شرق، منسوب، وصف</option>
+<option value="PENZ">PENZ: رقم، شرق، شمال، منسوب</option>
+<option value="PNEZ">PNEZ: رقم، شمال، شرق، منسوب</option>
+<option value="ENZ">ENZ: شرق، شمال، منسوب</option>
+<option value="NEZ">NEZ: شمال، شرق، منسوب</option>
+<option value="ENZD">ENZD: شرق، شمال، منسوب، وصف</option>
+<option value="NEZD">NEZD: شمال، شرق، منسوب، وصف</option></select></div>
 <div class="form-group full-width"><label>نقاط الأرض الطبيعية:</label><textarea id="ew_pts" rows="7" dir="ltr" style="width:100%" placeholder="1  659989.77  812712.29  668.40"></textarea></div>
 <div class="form-group full-width" data-m="xyz"><label>٢) شيت المنسوب المطلوب (التصميم):</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this, 'ew_pts2')"></div>
 <div class="form-group full-width" data-m="xyz"><label>نقاط التصميم (رقم، شرق، شمال، منسوب) أو (رقم، منسوب):</label><textarea id="ew_pts2" rows="5" dir="ltr" style="width:100%"></textarea></div>
@@ -1443,7 +1449,7 @@ function ucSwap() {
 <option value="grid">المربعات (الشبكة)</option>
 <option value="secE">القطاعات العرضية (على خطوط شرق ثابت)</option>
 <option value="secN">القطاعات العرضية (على خطوط شمال ثابت)</option></select></div>
-<div class="form-group"><label>طول ضلع المربع أو المسافة بين القطاعات (م):</label><input type="number" id="ew_step" step="any" value="10" inputmode="decimal"></div>
+<div class="form-group"><label>طول ضلع المربع أو المسافة بين القطاعات (م):</label><input type="number" id="ew_step" step="any" placeholder="تلقائي" inputmode="decimal"></div>
 </div>
 <details style="margin:10px 0"><summary style="cursor:pointer; font-weight:700">إعدادات إضافية (مش لازم تغيرها)</summary>
 <div class="form-grid">
@@ -1543,7 +1549,7 @@ function ewParse(text, design, sys, useColDesign) {
         const key = x + ' ' + y;
         if (!Number.isFinite(h) || seen.has(key)) { skipped++; return; }
         seen.add(key);
-        pts.push({ name: k ? String(t[0]) : String(pts.length + 1), e: x, n: y, z, d: z - h });
+        pts.push({ name: k ? String(t[0]).replace(/^#/, '') : String(pts.length + 1), e: x, n: y, z, d: z - h });
     });
     // الدرجات بتتحول لأمتار علشان المساحة والحجم
     if (sys === 'geo' && pts.length) {
@@ -1587,7 +1593,76 @@ function ewLatLon(x, y, sys) {
     return window.GeoProj ? window.GeoProj.toLatLon(x, y, sys) : [NaN, NaN];
 }
 
-let ewSurface = null, ewReport = null;
+let ewSurface = null, ewReport = null, ewPlanData = null;
+
+// أقرب رقم "مظبوط" أكبر من أو يساوي القيمة
+function ewNice(v) {
+    const base = 10 ** Math.floor(Math.log10(v));
+    return +([1, 2, 2.5, 5, 10].find(m => m * base >= v * 0.999) * base).toPrecision(3);
+}
+
+// طول المربع من متوسط التباعد بين النقاط، بحد أقصى حوالي 10000 مربع
+function ewAutoStep(pts, count) {
+    const size = k => pts.reduce((m, p) => Math.max(m, p[k]), -Infinity) - pts.reduce((m, p) => Math.min(m, p[k]), Infinity);
+    const box = size('e') * size('n') || 1;
+    return ewNice(Math.max(Math.sqrt(box / count) / 2, Math.sqrt(box / 10000)));
+}
+
+// مسقط أفقي للأرض الطبيعية: مثلثات وخطوط كنتور
+function ewPlan() {
+    const { pts, tris } = ewPlanData, style = document.getElementById('ew_style').value;
+    const lim = (k, f) => pts.reduce((m, p) => f(m, p[k]), pts[0][k]);
+    const e0 = lim('e', Math.min), e1 = lim('e', Math.max), n0 = lim('n', Math.min), n1 = lim('n', Math.max);
+    const z0 = lim('z', Math.min), z1 = lim('z', Math.max);
+    let step = parseFloat(document.getElementById('ew_interval').value);
+    if (!(step > 0) || (z1 - z0) / step > 200) step = ewNice(Math.max((z1 - z0) / 10, 0.01));
+    const k = 960 / Math.max(e1 - e0, n1 - n0, 1e-6), W = (e1 - e0) * k + 40, H = (n1 - n0) * k + 40;
+    const xy = p => ((p.e - e0) * k + 20).toFixed(1) + ',' + ((n1 - p.n) * k + 20).toFixed(1);
+    let out = '';
+    if (style !== 'contours') tris.forEach(ids => out += `<polygon points="${ids.map(i => xy(pts[i])).join(' ')}" fill="none" stroke="#9aa5a0" stroke-width="1"/>`);
+    if (style !== 'tris') {
+        const labelled = new Set();
+        for (let i = Math.ceil(z0 / step); i * step <= z1; i++) {
+            const z = i * step, major = i % 5 === 0;
+            tris.forEach(ids => {
+                const hit = [];
+                ids.forEach((j, x) => {
+                    const a = pts[j], b = pts[ids[(x+1) % 3]];
+                    if ((a.z >= z) !== (b.z >= z)) {
+                        const r = (z - a.z) / (b.z - a.z);
+                        hit.push({ e: a.e + r*(b.e-a.e), n: a.n + r*(b.n-a.n) });
+                    }
+                });
+                if (hit.length !== 2) return;
+                out += `<polyline points="${xy(hit[0])} ${xy(hit[1])}" fill="none" stroke="${major ? '#b23c17' : '#2e7d32'}" stroke-width="${major ? 3 : 1.5}"/>`;
+                if (!labelled.has(i)) {
+                    labelled.add(i);
+                    const [x, y] = xy(hit[0]).split(',');
+                    out += `<text x="${x}" y="${y}" font-size="20" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">${z.toFixed(2)}</text>`;
+                }
+            });
+        }
+    }
+    document.getElementById('ew_plan').innerHTML = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="width:100%; max-height:520px; background:#fff; border:1px solid #ccc; border-radius:12px">${out}</svg>
+        <p dir="rtl">كنتور الأرض الطبيعية كل ${step} م.</p>`;
+}
+
+// سطح LandXML يتفتح في Civil 3D (ترتيب النقطة: شمال، شرق، منسوب)
+function ewLandXML() {
+    const surf = (name, list, tris) => `<Surface name="${name}"><Definition surfType="TIN"><Pnts>${list.map((p, i) => `<P id="${i+1}">${p.n.toFixed(4)} ${p.e.toFixed(4)} ${p.z.toFixed(4)}</P>`).join('')}</Pnts><Faces>${tris.map(t => `<F>${t.map(i => i + 1).join(' ')}</F>`).join('')}</Faces></Definition></Surface>`;
+    const { pts, tris, design } = ewPlanData;
+    let surfaces = surf('EG', pts, tris);
+    if (design.length >= 3) {
+        const e0 = design[0].e, n0 = design[0].n, t = Delaunator.from(design.map(p => [p.e - e0, p.n - n0])).triangles;
+        const max = parseFloat(document.getElementById('ew_max').value) || Infinity, list = [];
+        for (let i = 0; i < t.length; i += 3) {
+            const ids = [t[i], t[i+1], t[i+2]];
+            if (ids.every((j, x) => Math.hypot(design[j].e - design[ids[(x+1)%3]].e, design[j].n - design[ids[(x+1)%3]].n) <= max)) list.push(ids);
+        }
+        surfaces += surf('DESIGN', design, list);
+    }
+    return `<?xml version="1.0" encoding="UTF-8"?><LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2"><Units><Metric linearUnit="meter" areaUnit="squareMeter" volumeUnit="cubicMeter" temperatureUnit="celsius" pressureUnit="milliBars"/></Units><Surfaces>${surfaces}</Surfaces></LandXML>`;
+}
 
 // منسوب السطح عند نقطة (NaN لو برا السطح)
 function ewZAt(list, tris, p) {
@@ -1756,10 +1831,15 @@ async function ewDownload() {
         if (r.design.length) sheet('التصميم', [['النقطة', 'شرق', 'شمال', 'منسوب'], ...r.design.map(p => [p.name, p.e.toFixed(4), p.n.toFixed(4), p.z.toFixed(3)])]);
         if (points.length) sheet('النقاط', [['النقطة', 'شرق', 'شمال', 'أرض', 'تصميم'], ...points]);
         blob = new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]);
-    } else if (type === 'pnezd') {
-        if (!points.length) return uiAlert('مفيش نقاط بإحداثيات.');
-        name = 'points_PNEZD.csv';
-        blob = new Blob([points.map(p => [p[0], p[2], p[1], p[3]].map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    } else if (type === 'landxml') {
+        name = 'surfaces.xml';
+        blob = new Blob([ewLandXML()], { type: 'application/xml' });
+    } else if (type.includes('.')) {
+        const [f, ext] = type.split('.');
+        if (!points.length) return alert('مفيش نقاط بإحداثيات.');
+        const lines = points.map(p => [...f].map(c => ({ P: p[0], E: p[1], N: p[2], Z: p[3], D: 'EG' })[c]).join(ext === 'csv' ? ',' : ' '));
+        name = 'points_' + f + '.' + ext;
+        blob = new Blob([lines.join('\r\n')], { type: 'text/plain' });
     } else {
         const sep = type === 'csv' ? ',' : '\t';
         const rows = [...r.summary, [], ...r.detail];
@@ -1787,27 +1867,23 @@ async function ewRun() {
     const box = document.getElementById('ew_result'), mode = get('ew_mode'), text = get('ew_pts');
     const design = parseFloat(get('ew_design'));
     // ملفات PNEZD: نبدل الشمال مع الشرق بدقة بدون لمس رقم النقطة (حتى لو رقم النقطة ≥ 1000)
-    const swap = text => get('ew_order') === 'ne' ? ewTokens(text).map(t => {
-        const nums = t.map(ewNum);
-        const sysChoice = get('ew_sys');
-        let k = -1;
-        if (sysChoice === 'geo') {
-            k = nums.findIndex((x, i) => Number.isFinite(x) && Number.isFinite(nums[i+1]) && x >= -180 && x <= 180 && nums[i+1] >= -90 && nums[i+1] <= 90 && (i >= 1 || t.length === 3));
-        } else if (t.length >= 4 && Number.isFinite(nums[1]) && Number.isFinite(nums[2]) && Number.isFinite(nums[3])) {
-            // P N E Z [D] -> استبعد العمود الأول (رقم النقطة) دائماً
-            k = 1;
-        } else if (t.length === 3 && Number.isFinite(nums[0]) && Number.isFinite(nums[1]) && Number.isFinite(nums[2])) {
-            // N E Z بدون رقم نقطة
-            k = 0;
-        } else {
-            k = nums.findIndex((x, i) => i >= 1 && Math.abs(x) >= 1e4 && Math.abs(nums[i+1]) >= 1e4);
-        }
-        if (k >= 0 && k + 1 < t.length) [t[k], t[k+1]] = [t[k+1], t[k]];
-        return t.join(' ');
-    }).join('\n') : text;
+    // كل الصيغ بتتحول لترتيب واحد: رقم، شرق، شمال، منسوب (في الجغرافي: عرض ثم طول)
+    const swap = src => {
+        const f = get('ew_order'), hasP = f[0] === 'P', geo = get('ew_sys') === 'geo'
+            || (get('ew_sys') === 'auto' && ewGuess(ewTokens(src)) === 'geo');
+        const northFirst = f.replace('P', '')[0] === 'N';
+        let count = 0;
+        return ewTokens(src).map(t => {
+            const o = hasP ? 1 : 0, a = t[o], b = t[o+1];
+            if (!Number.isFinite(ewNum(a)) || !Number.isFinite(ewNum(b))) return t.join(' ');
+            const name = hasP ? t[0] : String(++count);
+            const swapIt = geo ? !northFirst : northFirst;
+            return ['#' + name, swapIt ? b : a, swapIt ? a : b, ...t.slice(o + 2)].join(' ');
+        }).join('\n');
+    };
     const xyzText = swap(text), text2 = mode === 'xyz' ? get('ew_pts2').trim() : '';
     let two = null;
-    let pts = [], tris = [], notes = [], sys = 'local', cut = 0, fill = 0, area = 0;
+    let surface = null, pts = [], tris = [], notes = [], sys = 'local', cut = 0, fill = 0, area = 0;
     document.getElementById('ew_map').style.display = 'none';
     document.getElementById('ew_3d').style.display = 'none';
     box.innerHTML = '';
@@ -1839,6 +1915,7 @@ async function ewRun() {
             return out;
         };
         tris = tin(pts);
+        surface = { pts, tris };
         if (text2) {
             const rows = ewTokens(text2);
             const byName = rows.every(t => t.length <= 2);
@@ -1883,8 +1960,12 @@ async function ewRun() {
     let detail = [], label = 'متوسط المناسيب';
     if (mode !== 'area') {
         if (!tris.length) return alert('مفيش مثلثات. راجع البيانات أو أقصى طول للضلع.');
-        const method = get('ew_method'), step = parseFloat(get('ew_step'));
-        if (method !== 'tin' && !(step > 0)) return alert('اكتب طول المربع أو المسافة بين القطاعات.');
+        const method = get('ew_method');
+        let step = parseFloat(get('ew_step'));
+        if (!(step > 0)) {
+            step = ewAutoStep(pts, two ? two.ground.length : pts.length);
+            if (method !== 'tin') notes.push('طول المربع / المسافة اتحدد تلقائي: ' + step + ' م.');
+        }
         const res = ewMethod(pts, tris, method, step);
         if (res.problem) return alert(res.problem);
         ({ cut, fill, area, detail } = res);
@@ -1894,6 +1975,7 @@ async function ewRun() {
     ewReport = { detail, design: two ? two.design : [], pts: mode === 'area' ? [] : two ? two.ground : pts, summary: [['البند', 'القيمة'], ['الطريقة', label], ['حجم الحفر م3', cut.toFixed(2)],
         ['حجم الردم م3', fill.toFixed(2)], ['الصافي حفر ناقص ردم م3', (cut - fill).toFixed(2)], ['المساحة م2', area.toFixed(2)]] };
 
+    surface = surface || { pts, tris };
     box.innerHTML = `<div id="printEarth"><table id="exportEarth">
         <tr><th>البند</th><th>القيمة</th></tr>
         <tr><td>الطريقة</td><td>${label}</td></tr>
@@ -1905,13 +1987,20 @@ async function ewRun() {
         ${notes.map(n => `<p>${n}</p>`).join('')}
         <label>نزّل الشيت بصيغة:</label><select id="ew_format">
         <option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="txt">نص بفاصل Tab (.txt)</option>
-        <option value="pdf">PDF</option><option value="pnezd">نقاط لـ Civil 3D (PNEZD)</option></select>
+        <option value="pdf">PDF</option><option value="landxml">سطح LandXML لـ Civil 3D</option><option value="PENZD.csv">نقاط PENZD (.csv)</option><option value="PENZD.txt">نقاط PENZD (.txt)</option><option value="PNEZD.csv">نقاط PNEZD (.csv)</option><option value="PNEZD.txt">نقاط PNEZD (.txt)</option><option value="ENZ.csv">نقاط ENZ (.csv)</option><option value="ENZ.txt">نقاط ENZ (.txt)</option><option value="NEZ.csv">نقاط NEZ (.csv)</option><option value="NEZ.txt">نقاط NEZ (.txt)</option></select>
         <button class="btn-calc btn-success" onclick="ewDownload()">تنزيل</button>
         ${mode === 'area' ? '' : '<button class="btn-calc btn-ghost" onclick="ewDXF()">ملف DXF للمراجعة على Civil 3D</button>'}`;
     ewSurface = { pts, tris };
     if (typeof saveCalcHistory === 'function') saveCalcHistory('tab-earth');
 
     if (mode === 'area') return;
+    ewPlanData = { ...surface, design: two ? two.design : [] };
+    box.insertAdjacentHTML('beforeend', `<div class="form-grid" style="margin-top:12px">
+        <div class="form-group"><label>شكل السطح:</label><select id="ew_style" onchange="ewPlan()">
+        <option value="both">كنتور ومثلثات (Contours and Triangles)</option><option value="contours">كنتور فقط</option><option value="tris">مثلثات فقط</option></select></div>
+        <div class="form-group"><label>الفترة الكنتورية (م):</label><input type="number" id="ew_interval" step="any" placeholder="تلقائي" onchange="ewPlan()"></div></div>
+        <div id="ew_plan" style="direction:ltr"></div>`);
+    ewPlan();
     if (mode === 'xyz' && sys !== 'local') ewDrawMap(pts, tris, sys);
     document.getElementById('ew_3d').style.display = 'block';
     ewDraw3D(pts, tris);
