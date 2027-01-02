@@ -496,6 +496,12 @@
         .rp-list button { display: block; width: 100%; text-align: start; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; margin-bottom: 8px; font-weight: 600; cursor: pointer; color: var(--ink); font-size: .95rem; }
         .rp-list button:active { background: var(--accent-soft); }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* خط النسخ العادي لكل النصوص، من غير الأيقونات */
+body, body *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) { font-family: 'Noto Naskh Arabic', Tahoma, sans-serif !important; }
+#langBtn { position: fixed; left: 12px; bottom: 90px; z-index: 9999; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff; background: #134740; color: #fff; font-weight: 700; }
+</style>
 </head>
 <body>
     <script>
@@ -686,7 +692,7 @@
         <button class="drawer-nav-btn" onclick="openTab('tab-levelbook', this)"><i class="fas fa-file-excel"></i> ميزانية من ملف</button>
         <button class="drawer-nav-btn" onclick="openTab('tab-coords', this)"><i class="fas fa-location-crosshairs"></i> إحداثياتي</button>
 <button class="drawer-nav-btn" onclick="openTab('tab-convert', this)"><i class="fas fa-right-left"></i> تحويل إحداثيات</button>
-<button class="drawer-nav-btn" onclick="openTab('tab-traverse', this)"><i class="fas fa-draw-polygon"></i> تصحيح الترافرس</button>
+<button class="drawer-nav-btn" onclick="openTab('tab-traverse', this)"><i class="fas fa-draw-polygon"></i> ضبط الترافرس (المضلع)</button>
 <button class="drawer-nav-btn" onclick="openTab('tab-files', this)"><i class="fas fa-file-export"></i> تحويل صيغ الملفات</button>
 <button class="drawer-nav-btn" onclick="openTab('tab-units', this)"><i class="fas fa-ruler"></i> تحويل المقاييس</button>
 <button class="drawer-nav-btn" onclick="openTab('tab-earth', this)"><i class="fas fa-mountain"></i> حصر الحفر والردم 3D</button>
@@ -749,7 +755,7 @@
 </button>
 <button type="button" class="quick-card" onclick="openTabFromCard('tab-traverse')">
 <i class="fas fa-draw-polygon"></i>
-<h3>تصحيح الترافرس</h3>
+<h3>ضبط الترافرس (المضلع)</h3>
 <span>مغلق وموصل ومفتوح بأربع طرق</span>
 </button>
 <button type="button" class="quick-card" onclick="openTabFromCard('tab-files')">
@@ -957,8 +963,8 @@
 <div class="form-group"><label>إلى نظام:</label><select id="cx_to"></select></div>
 <div class="form-group"><label id="cx_l1"></label><input id="cx_1" dir="ltr"></div>
 <div class="form-group"><label id="cx_l2"></label><input id="cx_2" dir="ltr"></div>
-<div class="form-group"><label>تصحيح ETM شرق (م) [اختياري]:</label><input id="cx_de" type="number" step="any" placeholder="0"></div>
-<div class="form-group"><label>تصحيح ETM شمال (م) [اختياري]:</label><input id="cx_dn" type="number" step="any" placeholder="0"></div>
+<div class="form-group"><label>تصحيح الإحداثي الشرقي ETM (م) [اختياري]:</label><input id="cx_de" type="number" step="any" placeholder="0"></div>
+<div class="form-group"><label>تصحيح الإحداثي الشمالي ETM (م) [اختياري]:</label><input id="cx_dn" type="number" step="any" placeholder="0"></div>
 </div>
 <button type="button" class="btn-calc" id="cx_go"><i class="fas fa-right-left"></i> تحويل</button>
 <div id="cx_out"></div>
@@ -1104,14 +1110,14 @@
 
 <div id="tab-traverse" class="section">
 <div class="card">
-                    <h2><i class="fas fa-draw-polygon"></i> تصحيح الترافرس</h2>
+                    <h2><i class="fas fa-draw-polygon"></i> ضبط الترافرس (المضلع)</h2>
                     <div class="form-grid">
                         <div class="form-group"><label>نوع الترافرس:</label><select id="t_type" onchange="travTypeChanged()">
                             <option value="closed">مغلق (يرجع لنفس النقطة)</option>
                             <option value="link">موصل (بين نقطتين معلومتين)</option>
                             <option value="open">مفتوح</option>
                         </select></div>
-                        <div class="form-group" id="t_method_box"><label>طريقة التصحيح:</label><select id="t_method" onchange="travClear()">
+                        <div class="form-group" id="t_method_box"><label>طريقة توزيع خطأ القفل:</label><select id="t_method" onchange="travClear()">
                             <option value="bowditch">بوديتش (البوصلة)</option>
                             <option value="transit">الترانزيت</option>
                             <option value="crandall">كراندال</option>
@@ -1426,7 +1432,7 @@ function ucSwap() {
 <div id="tab-earth" class="section">
 <div class="card">
 <h2><i class="fas fa-mountain"></i> حصر الحفر والردم 3D</h2>
-<p class="ai-note">١- شيت الأرض الطبيعية<br>٢- شيت المنسوب المطلوب<br>٣- اضغط احسب</p>
+<p class="ai-note">١- شيت الأرض الطبيعية<br>٢- شيت المناسيب التصميمية<br>٣- اضغط احسب</p>
 <div class="form-grid">
 <div class="form-group full-width"><label>١) شيت الأرض الطبيعية (Excel أو CSV أو TXT):</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this)"></div>
 <div class="form-group full-width"><label>ترتيب الأعمدة في الملف:</label><select id="ew_order">
@@ -1439,9 +1445,9 @@ function ucSwap() {
 <option value="ENZD">ENZD: شرق، شمال، منسوب، وصف</option>
 <option value="NEZD">NEZD: شمال، شرق، منسوب، وصف</option></select></div>
 <div class="form-group full-width"><label>نقاط الأرض الطبيعية:</label><textarea id="ew_pts" rows="7" dir="ltr" style="width:100%" placeholder="1  659989.77  812712.29  668.40"></textarea></div>
-<div class="form-group full-width" data-m="xyz"><label>٢) شيت المنسوب المطلوب (التصميم):</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this, 'ew_pts2')"></div>
+<div class="form-group full-width" data-m="xyz"><label>٢) شيت المناسيب التصميمية (التصميم):</label><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="ewFile(this, 'ew_pts2')"></div>
 <div class="form-group full-width" data-m="xyz"><label>نقاط التصميم (رقم، شرق، شمال، منسوب) أو (رقم، منسوب):</label><textarea id="ew_pts2" rows="5" dir="ltr" style="width:100%"></textarea></div>
-<div class="form-group full-width"><label>أو منسوب تصميم ثابت (لو مفيش شيت تصميم):</label><input type="number" id="ew_design" step="any" inputmode="decimal"></div>
+<div class="form-group full-width"><label>أو منسوب تصميمي ثابت (لو مفيش شيت تصميم):</label><input type="number" id="ew_design" step="any" inputmode="decimal"></div>
 </div>
 <div class="form-grid">
 <div class="form-group"><label>طريقة الحساب:</label><select id="ew_method">
@@ -1471,7 +1477,7 @@ function ucSwap() {
 </div>
 <p class="ai-note">المناسيب الشبكية: كل سطر صف من الشبكة. "أقصى طول لضلع المثلث" بيمنع التوصيل بين النقاط البعيدة برا حدود الموقع.</p>
 </details>
-<button class="btn-calc btn-success" onclick="ewRun()"><i class="fas fa-calculator"></i> احسب الحفر والردم</button>
+<button class="btn-calc btn-success" onclick="ewRun()"><i class="fas fa-calculator"></i> احسب كميات الحفر والردم</button>
 <div id="ew_result" class="result-container"></div>
 <div id="ew_map" style="height:420px; margin-top:12px; display:none; direction:ltr;"></div>
 <div id="ew_3d" style="height:420px; margin-top:12px; direction:ltr;"></div>
@@ -1941,7 +1947,7 @@ async function ewRun() {
             two = { ground: pts.map(p => ({ ...p, d: p.z - ewZAt(ds, dt, p) })), design: ds };
             comp.pts.geo = pts.geo;
             pts = comp.pts; tris = comp.tris;
-        } else if (!Number.isFinite(design) && !useColDesign) return uiAlert('ارفع شيت التصميم أو اكتب منسوب تصميم ثابت.');
+        } else if (!Number.isFinite(design) && !useColDesign) return uiAlert('ارفع شيت التصميم أو اكتب منسوب تصميمي ثابت.');
     } else if (mode === 'grid') {
         const dx = parseFloat(get('ew_dx')), dy = parseFloat(get('ew_dy'));
         if (!(dx > 0 && dy > 0)) return alert('اكتب المسافة بين الأعمدة والصفوف.');
@@ -4407,5 +4413,53 @@ async function ewDraw3D(pts, tris) {
         </div>
     </div>
     <div id="appToast" class="toast" hidden></div>
+<button id="langBtn" type="button">EN</button>
+<script>
+(function () {
+    const EN = {"الربيع للمساحة": "Al-Rabie Surveying", "حاسبات مساحية دقيقة، مساعد ذكي، ومجتمع مهندسين": "Accurate survey calculators, an AI assistant and an engineers’ community", "دخول": "Sign in", "إنشاء حساب": "Create account", "نسيت كلمة السر؟": "Forgot password?", "أو": "or", "المتابعة بحساب جوجل": "Continue with Google", "تصفح كزائر": "Browse as guest", "محتاج مساعدة؟ تواصل معنا": "Need help? Contact us", "بالمتابعة إنت موافق على": "By continuing you agree to the", "الشروط وسياسة الخصوصية": "Terms and Privacy Policy", "تواصل معنا": "Contact us", "شكوى، مقترح، سؤال أو استفسار؟ اكتب رسالتك وهنرد عليك.": "A complaint, suggestion or question? Send a message and we’ll reply.", "شكوى": "Complaint", "مقترح": "Suggestion", "سؤال": "Question", "استفسار": "Inquiry", "واتساب": "WhatsApp", "إيميل": "Email", "اتصال": "Call", "البريد الإلكتروني": "Email address", "فيسبوك": "Facebook", "صفحتنا على فيسبوك": "Our Facebook page", "القوائم الفرعية": "Menu", "الرئيسية": "Home", "الطرق والرامبات": "Roads & Ramps", "الصرف الصحي": "Sewerage", "الترع والمصارف": "Canals & Drains", "ميزانية من ملف": "Leveling from File", "إحداثياتي": "My Coordinates", "تحويل إحداثيات": "Coordinate Conversion", "ضبط الترافرس (المضلع)": "Traverse Adjustment", "تحويل صيغ الملفات": "File Format Converter", "تحويل المقاييس": "Unit Converter", "حصر الحفر والردم 3D": "Cut & Fill Volumes 3D", "ملاحظات": "Notes", "القوانين": "Formulas", "المساعد الذكي": "AI Assistant", "سجل العمليات": "Activity Log", "فيديوهات تعليمية": "Tutorial Videos", "الأسئلة والإجابات": "Questions & Answers", "تواصل معنا (شكاوى ومقترحات)": "Contact us (complaints and suggestions)", "الإشراف والبلاغات": "Moderation and reports", "الخصوصية والشروط": "Privacy and Terms", "تثبيت التطبيق": "Install app", "مرحباً بك في تطبيق الربيع للمساحة": "Welcome to Al-Rabie Surveying", "شروحات الأجهزة والحسابات": "Instrument tutorials and calculations", "حساب الميول والمناسيب": "Slope and level calculation", "Invert & Crown ومناسيب الخنادق": "Invert & Crown and trench levels", "منسوب القاع والجمة وعرض القطاع": "Bed level, bank top and section width", "طولية وشبكية وعرضية مع الحفر والردم": "Profile, grid and cross sections with cut and fill", "موقعك الحالي بالـ GPS و UTM": "Your current GPS and UTM position", "درجات و UTM و ETM بالإدخال اليدوي": "Degrees, UTM and ETM by manual entry", "مغلق وموصل ومفتوح بأربع طرق": "Closed, link and open with four methods", "Excel و CSV و TXT": "Excel, CSV and TXT", "متر وقدم وبوصة وميل": "Meter, foot, inch and mile", "كميات ومجسم وخريطة": "Quantities, 3D model and map", "كتابة حرة وتدوين ميداني + حاسبة": "Field notes and calculator", "المراجع الهندسية": "Engineering references", "حساب ميول ومناسيب الطرق والرامبات": "Road and ramp slopes and levels", "منسوب نقطة البداية (متر):": "Start point level (m):", "منسوب نقطة النهاية (متر):": "End point level (m):", "الطول الإجمالي (متر):": "Total length (m):", "استخراج نقطة كل مسافة (متر):": "Point interval (m):", "منسوب سطح الميزان (H.I) [اختياري للتوقيع]:": "Height of instrument (H.I) [optional, for setting out]:", "بدء الحساب الهندسي": "Calculate", "الاستعلام عن مسافة محددة": "Query a specific chainage", "أدخل المسافة المراد حساب منسوبها:": "Enter the chainage to get its level:", "استخراج النتيجة": "Get result", "الصرف الصحي (Invert & Crown)": "Sewerage (Invert & Crown)", "قطر الماسورة:": "Pipe diameter:", "بوصة": "inch", "سم": "cm", "متر": "meter", "مقاس الماسورة نفسه، مثلاً ماسورة 12 بوصة.": "Nominal pipe size, e.g. a 12 inch pipe.", "سمك الماسورة (التخانة):": "Pipe wall thickness:", "منسوب قاع البداية (Invert Start):": "Start invert level:", "منسوب قاع النهاية (Invert End):": "End invert level:", "الطول الكلي للفرعة (متر):": "Total run length (m):", "كل كام متر تحسب منسوب:": "Level interval (m):", "منسوب سطح الميزان (H.I) [اختياري]:": "Height of instrument (H.I) [optional]:", "حساب المناسيب والقمم والبطون": "Calculate invert and crown levels", "الاستعلام عن نقطة محددة": "Query a specific point", "أدخل المسافة للاستعلام:": "Enter the chainage:", "استخراج البيانات": "Get data", "الترع والمصارف (قاع وجوانب)": "Canals and drains (bed and sides)", "منسوب القاع عند البداية:": "Bed level at start:", "منسوب القاع عند النهاية:": "Bed level at end:", "الطول الكلي (متر):": "Total length (m):", "عمق الترعة من القاع للجمة (متر):": "Canal depth from bed to bank top (m):", "عرض القاع (متر) [اختياري]:": "Bed width (m) [optional]:", "ميل الجوانب 1 : ن (اكتب ن) [اختياري]:": "Side slope 1 : n (enter n) [optional]:", "حساب القاع والجمة والعرض": "Calculate bed, bank top and width", "حدد موقعي": "Locate me", "تتبّع مباشر": "Live tracking", "خط العرض (Lat)": "Latitude (Lat)", "خط الطول (Lon)": "Longitude (Lon)", "بالدرجات والدقائق والثواني": "Degrees, minutes, seconds", "UTM شرق (E)": "UTM Easting (E)", "UTM شمال (N)": "UTM Northing (N)", "نطاق UTM": "UTM zone", "تلقائي": "Auto", "دقة الـ GPS": "GPS accuracy", "الارتفاع (GPS)": "Elevation (GPS)", "نسخ": "Copy", "مشاركة": "Share", "افتح في الخرائط": "Open in Maps", "حفظ النقطة": "Save point", "اسم النقطة:": "Point name:", "احفظ النقطة": "Save the point", "النقاط المحفوظة": "Saved points", "تصدير Excel / CSV": "Export Excel / CSV", "مسح الكل": "Clear all", "تحويل الإحداثيات": "Coordinate Conversion", "من نظام:": "From system:", "إلى نظام:": "To system:", "تصحيح الإحداثي الشرقي ETM (م) [اختياري]:": "ETM Easting correction (m) [optional]:", "تصحيح الإحداثي الشمالي ETM (م) [اختياري]:": "ETM Northing correction (m) [optional]:", "تحويل": "Convert", "نوع الترافرس:": "Traverse type:", "مغلق (يرجع لنفس النقطة)": "Closed (returns to start)", "موصل (بين نقطتين معلومتين)": "Link (between two known points)", "مفتوح": "Open", "طريقة توزيع خطأ القفل:": "Adjustment method:", "بوديتش (البوصلة)": "Bowditch (Compass)", "الترانزيت": "Transit", "كراندال": "Crandall", "التوزيع المتساوي": "Equal distribution", "إضافة نقطة": "Add point", "حذف آخر نقطة": "Delete last point", "احسب الترافرس": "Calculate traverse", "اختار الملف:": "Choose file:", "الشيت:": "Sheet:", "حوّل إلى:": "Convert to:", "نص بفاصل Tab (.txt)": "Tab delimited text (.txt)", "نص بفاصل مسافة (.txt)": "Space delimited text (.txt)", "CSV بفاصلة (.csv)": "Comma delimited CSV (.csv)", "CSV بفاصلة منقوطة (.csv)": "Semicolon delimited CSV (.csv)", "تحويل وتحميل": "Convert and download", "القيمة:": "Value:", "من:": "From:", "إلى:": "To:", "تبديل الوحدتين": "Swap units", "١- شيت الأرض الطبيعية": "1. Existing ground sheet", "٢- شيت المناسيب التصميمية": "2. Design level sheet", "٣- اضغط احسب": "3. Press Calculate", "١) شيت الأرض الطبيعية (Excel أو CSV أو TXT):": "1) Existing ground sheet (Excel, CSV or TXT):", "ترتيب الأعمدة في الملف:": "Column order in the file:", "PENZD: رقم، شرق، شمال، منسوب، وصف": "PENZD: No, Easting, Northing, Elevation, Description", "PNEZD: رقم، شمال، شرق، منسوب، وصف": "PNEZD: No, Northing, Easting, Elevation, Description", "PENZ: رقم، شرق، شمال، منسوب": "PENZ: No, Easting, Northing, Elevation", "PNEZ: رقم، شمال، شرق، منسوب": "PNEZ: No, Northing, Easting, Elevation", "ENZ: شرق، شمال، منسوب": "ENZ: Easting, Northing, Elevation", "NEZ: شمال، شرق، منسوب": "NEZ: Northing, Easting, Elevation", "ENZD: شرق، شمال، منسوب، وصف": "ENZD: Easting, Northing, Elevation, Description", "NEZD: شمال، شرق، منسوب، وصف": "NEZD: Northing, Easting, Elevation, Description", "نقاط الأرض الطبيعية:": "Existing ground points:", "٢) شيت المناسيب التصميمية (التصميم):": "2) Design level sheet:", "نقاط التصميم (رقم، شرق، شمال، منسوب) أو (رقم، منسوب):": "Design points (No, E, N, Z) or (No, Z):", "أو منسوب تصميمي ثابت (لو مفيش شيت تصميم):": "Or one fixed design level (if no design sheet):", "طريقة الحساب:": "Volume method:", "المثلثات TIN (الأدق)": "TIN (most accurate)", "المربعات (الشبكة)": "Grid (squares)", "القطاعات العرضية (على خطوط شرق ثابت)": "Cross sections (constant Easting lines)", "القطاعات العرضية (على خطوط شمال ثابت)": "Cross sections (constant Northing lines)", "طول ضلع المربع أو المسافة بين القطاعات (م):": "Grid size or section interval (m):", "إعدادات إضافية (مش لازم تغيرها)": "Advanced settings", "نوع البيانات:": "Data type:", "نقاط بإحداثيات ومناسيب": "Points with coordinates and levels", "مناسيب شبكية من غير إحداثيات": "Grid levels without coordinates", "مناسيب ومساحة كلية فقط": "Levels and total area only", "نظام الإحداثيات:": "Coordinate system:", "ETM الأحمر": "ETM Red Belt", "ETM الأزرق": "ETM Blue Belt", "ETM البنفسجي": "ETM Purple Belt", "خط عرض وطول": "Latitude / Longitude", "إحداثيات محلية (بدون خريطة)": "Local coordinates (no map)", "المسافة بين الأعمدة (م):": "Column spacing (m):", "المسافة بين الصفوف (م):": "Row spacing (m):", "عدد النقاط في الصف (لو المناسيب عمود واحد):": "Points per row (if levels are one column):", "المساحة الكلية (م²):": "Total area (m²):", "أقصى طول لضلع المثلث (م) [اختياري]:": "Maximum triangle side (m) [optional]:", "العمود الرابع بعد المنسوب = منسوب تصميم لكل نقطة (بدل كود النقطة)": "4th column after elevation = design level per point (not point code)", "تكبير الارتفاع في المجسم:": "Vertical exaggeration in 3D:", "×1 (حقيقي)": "×1 (true)", "احسب كميات الحفر والردم": "Calculate cut and fill", "ملاحظات ميدانية وأجندة حرة": "Field notes", "حفظ الملاحظات": "Save notes", "الآلة الحاسبة السريعة": "Quick calculator", "اكتب العملية الحسابية:": "Enter the expression:", "احسب النتيجة": "Calculate", "المراجع والقوانين المساحية": "Survey references and formulas", "تبديل اللغة": "Switch language", "طولية": "Profile", "شبكية": "Grid", "عرضية": "Cross sections", "ملف Excel أو CSV": "Excel or CSV file", "أسرع وأدق": "Faster and more accurate", "صورة دفتر الميزان": "Level book photo", "بالذكاء الاصطناعي": "With AI", "نموذج جاهز للتعبئة:": "Ready-made template:", "١": "1", "منسوب سطح الميزان (H.I)": "Height of instrument (H.I)", "من نقطة ثابتة + قراءة المؤخرة": "From a benchmark + backsight reading", "أعرف منسوب سطح الميزان": "I know the height of instrument", "منسوب النقطة الثابتة (BM)": "Benchmark level (BM)", "قراءة المؤخرة (BS) على النقطة": "Backsight (BS) on the point", "منسوب سطح الميزان": "Height of instrument", "منسوب سطح الميزان = —": "Height of instrument = —", "٢": "2", "هتمشي في الميزانية كام في كام؟": "What is your leveling grid spacing?", "نوع القراءات في الشبكة": "Type of grid readings", "قراءات قامة (ميزان)": "Staff readings", "مناسيب جاهزة": "Reduced levels", "٣": "3", "منسوب التسوية (اختياري)": "Grading level (optional)", "أكتب المنسوب النهائي": "Enter the final level", "متوسط الأرض (حفر = ردم)": "Ground average (cut = fill)", "منسوب التسوية النهائي": "Final grading level", "احسب الميزانية": "Calculate leveling", "البلاغات المفتوحة من المستخدمين. احذف المحتوى المخالف أو تجاهل البلاغ.": "Open user reports. Delete offending content or dismiss the report.", "إضافة فيديو": "Add video", "نشر": "Publish", "الكل": "All", "بدون إجابة": "Unanswered", "أسئلتي": "My questions", "مسح السجل": "Clear log", "المساعد الذكي للمساحة": "Surveying AI assistant", "شرح، قوانين، حسابات وقراءة اللوحات": "Explanations, formulas, calculations and drawing reading", "اسألني في أي حاجة في المساحة": "Ask me anything about surveying", "اشرح اللوحة": "Explain the drawing", "ارفع لوحة الأول": "Upload a drawing first", "استخرج الأرقام": "Extract the numbers", "مناسيب وأطوال وميول": "Levels, lengths and slopes", "قوانين اللوحة": "Drawing formulas", "بأمثلة من لوحتك": "With examples from your drawing", "الميزانية بالمثال": "Leveling by example", "H.I و R.L": "H.I and R.L", "ميل الصرف": "Drainage slope", "ومنسوب القاع": "and invert level", "مساحة بالإحداثيات": "Area by coordinates", "بمثال محلول": "Worked example", "فيديوهات": "Videos", "الأدوات": "Tools", "الأسئلة": "Questions", "حسابي": "Account", "التعليقات": "Comments", "الصق رابط الفيديو من يوتيوب (عادي أو Shorts).": "Paste the YouTube video link (normal or Shorts).", "نشر الفيديو": "Publish video", "إبلاغ عن محتوى": "Report content", "اختار سبب البلاغ، والمشرف هيراجعه.": "Choose a reason; a moderator will review it.", "إساءة أو محتوى مخالف": "Abusive or offending content", "حقوق ملكية (محتوى منسوخ)": "Copyright (copied content)", "معلومات مساحية غلط": "Wrong surveying information", "سبام أو إعلان": "Spam or advertising", "سبب تاني": "Other reason", "البند": "Item", "القيمة": "Value", "الطريقة": "Method", "حجم الحفر (م³)": "Cut volume (m³)", "حجم الردم (م³)": "Fill volume (m³)", "الصافي: حفر - ردم (م³)": "Net: cut - fill (m³)", "المساحة الأفقية (م²)": "Plan area (m²)", "عدد النقاط": "Points", "تنزيل": "Download", "نزّل الشيت بصيغة:": "Download as:", "شكل السطح:": "Surface style:", "كنتور ومثلثات (Contours and Triangles)": "Contours and Triangles", "كنتور فقط": "Contours only", "مثلثات فقط": "Triangles only", "الفترة الكنتورية (م):": "Contour interval (m):", "كل الأنظمة": "All systems", "درجات (WGS84)": "Degrees (WGS84)", "الضلع": "Leg", "الطول (م)": "Length (m)", "الانحراف": "Bearing", "النقطة": "Point"};
+    const originals = new Map(), btn = document.getElementById('langBtn');
+    let lang = 'ar';
+    try { lang = localStorage.getItem('siteLang') || 'ar'; } catch (e) {}
+    function swap(node, key, value, write) {
+        const en = EN[value.replace(/\s+/g, ' ').trim()];
+        if (!en) return;
+        if (!originals.has(node)) originals.set(node, {});
+        originals.get(node)[key] = value;
+        write(en);
+    }
+    function walk(root) {
+        if (root.nodeType === 3) {
+            if (!root.parentElement || !root.parentElement.closest('script,style,textarea')) swap(root, 'text', root.nodeValue, v => root.nodeValue = v);
+            return;
+        }
+        if (root.nodeType !== 1 || root.matches('script,style')) return;
+        if (root.placeholder) swap(root, 'placeholder', root.placeholder, v => root.placeholder = v);
+        root.childNodes.forEach(walk);
+    }
+    const watcher = new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? walk(m.target) : m.addedNodes.forEach(walk)));
+    function apply() {
+        watcher.disconnect();
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+        btn.textContent = lang === 'en' ? 'ع' : 'EN';
+        if (lang === 'en') {
+            walk(document.body);
+            watcher.observe(document.body, { childList: true, subtree: true, characterData: true });
+        } else {
+            originals.forEach((saved, node) => {
+                if ('text' in saved) node.nodeValue = saved.text;
+                if ('placeholder' in saved) node.placeholder = saved.placeholder;
+            });
+            originals.clear();
+        }
+    }
+    btn.onclick = () => {
+        lang = lang === 'en' ? 'ar' : 'en';
+        try { localStorage.setItem('siteLang', lang); } catch (e) {}
+        apply();
+    };
+    apply();
+})();
+</script>
 </body>
 </html>
